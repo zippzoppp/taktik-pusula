@@ -2785,13 +2785,19 @@
             await window.cloudDeleteCadet(user);
         }
 
-        async function publishNotice() {
+                async function publishNotice() {
             playFeedback('tap');
             const txt = document.getElementById('notice-input').value.trim();
             if (!txt) return;
-            await window.cloudPublishNotice(txt);
-            document.getElementById('notice-input').value = '';
-            alert('Komuta duyurusu tüm cihazlara canlı olarak yayınlandı.');
+            try {
+                await window.cloudPublishNotice(txt);
+                document.getElementById('notice-input').value = '';
+                alert('Komuta duyurusu tüm cihazlara canlı olarak yayınlandı.');
+            } catch (e) {
+                alert('Hata detayı: ' + (e.code || e.message));
+            }
+        }
+
         }
 
         async function clearNotice() {
