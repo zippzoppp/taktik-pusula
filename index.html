@@ -61,7 +61,7 @@
             touch-action: manipulation;
         }
 
-        input, textarea {
+        input, textarea, select {
             -webkit-user-select: text;
             user-select: text;
         }
@@ -212,6 +212,23 @@
 
         .form-input:focus { border-color: var(--border-strong); }
 
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .remember-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: #0F1E36;
+        }
+
         .btn-primary, .btn-gold, .btn-outline {
             width: 100%;
             padding: 14px;
@@ -354,10 +371,10 @@
             background-color: var(--bg-primary);
             border: 1.5px solid var(--border-strong);
             color: var(--text-primary);
-            padding: 6px 10px;
+            padding: 6px 9px;
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             text-transform: uppercase;
             cursor: pointer;
             transition: transform 0.12s, background-color 0.15s;
@@ -765,7 +782,7 @@
             border-color: #f87171 !important;
         }
 
-        /* ================= YÖNETİCİ & PROFİL KARTLARI ================= */
+        /* ================= YÖNETİCİ & PROFİL & LİDERLİK KARTLARI ================= */
         .stat-pair {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -807,6 +824,24 @@
             gap: 8px;
         }
 
+        .rank-badge {
+            min-width: 30px;
+            height: 30px;
+            background-color: #0F1E36;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Anton', sans-serif;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.top-rank {
+            background-color: var(--gold);
+            color: #FFFFFF;
+        }
+
         .btn-mini-gold {
             background-color: #16a34a;
             color: #FFFFFF;
@@ -846,6 +881,32 @@
             font-weight: 800;
             letter-spacing: 1px;
             cursor: pointer;
+        }
+
+        .admin-sub-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1.5px solid var(--border-strong);
+            margin-bottom: 16px;
+        }
+
+        .admin-sub-tab {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 10px 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+        }
+
+        .admin-sub-tab:last-child { border-right: none; }
+
+        .admin-sub-tab.active {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
         }
     </style>
 </head>
@@ -913,6 +974,10 @@
                     <label class="form-label">Şifre</label>
                     <input type="password" id="login-pass" class="form-input" placeholder="••••••">
                 </div>
+                <label class="remember-row">
+                    <input type="checkbox" id="remember-me" checked>
+                    <span>Oturumu açık tut (Beni Hatırla)</span>
+                </label>
                 <button class="btn-primary" id="btn-login-submit" onclick="handleLogin()">SİSTEME GİRİŞ YAP</button>
             </div>
 
@@ -973,6 +1038,7 @@
                 <span class="header-title" id="hdr-title">TAKTİK PUSULA</span>
             </div>
             <div class="header-nav" id="hdr-nav-student">
+                <button class="nav-chip gold-chip" onclick="openLeaderboard()">SIRALAMA</button>
                 <button class="nav-chip" onclick="openScreen('screen-profile', 'PROFİL VE AYARLAR', 'forward')">PROFİL</button>
                 <button class="nav-chip" id="btn-hdr-back" style="display:none;" onclick="goBackHome()">← GERİ</button>
             </div>
@@ -1109,7 +1175,7 @@
             <div class="exam-banner stagger-item stagger-7" onclick="startQuiz()">
                 <div>
                     <div class="exam-title">TAKTİK BİLGİ SINAVI</div>
-                    <div class="exam-sub">SİMÜLASYON // DEĞERLENDİRME</div>
+                    <div class="exam-sub" id="exam-pool-info">SİMÜLASYON // CANLI SORU HAVUZU</div>
                 </div>
                 <span style="color:#FFFFFF; font-size:20px; font-weight:800;">→</span>
             </div>
@@ -1125,7 +1191,14 @@
             <div id="quiz-container"></div>
         </section>
 
-        <!-- ================= YÖNETİCİ PANELİ (CANLI BULUT ONAY & DUYURU) ================= -->
+        <!-- CANLI LİDERLİK TABLOSU EKRANI -->
+        <section id="screen-leaderboard" class="screen">
+            <div class="section-heading">CANLI SINAV VE İLERLEME SIRALAMASI</div>
+            <div id="leaderboard-list"></div>
+            <button class="btn-outline" style="margin-top:14px;" onclick="goBackHome()">ANA MENÜYE DÖN</button>
+        </section>
+
+        <!-- ================= YÖNETİCİ PANELİ (CANLI ONAY, SORU EKLEME, MESAJLAR, GÜVENLİK) ================= -->
         <section id="screen-admin" class="screen">
             <div class="stat-pair">
                 <div class="stat-tile gold-tile">
@@ -1138,18 +1211,82 @@
                 </div>
             </div>
 
-            <div class="section-heading">ONAY BEKLEYEN ÖĞRENCİLER (CANLI TALEPLER)</div>
-            <div id="adm-pending-list" style="margin-bottom:18px;"></div>
-
-            <div class="section-heading">KOMUTA DUYURUSU YAYINLA (TÜM TELEFONLARA)</div>
-            <div class="form-group">
-                <input type="text" id="notice-input" class="form-input" placeholder="Tüm öğrencilere canlı duyuru metni girin...">
+            <div class="admin-sub-tabs">
+                <button class="admin-sub-tab active" id="admtab-cadets" onclick="switchAdminTab('cadets')">ÖĞRENCİ & DUYURU</button>
+                <button class="admin-sub-tab" id="admtab-questions" onclick="switchAdminTab('questions')">SORU HAVUZU</button>
+                <button class="admin-sub-tab" id="admtab-messages" onclick="switchAdminTab('messages')">BİLDİRİM & ŞİFRE</button>
             </div>
-            <button class="btn-primary" onclick="publishNotice()">DUYURUYU CANLI YAYINLA</button>
-            <button class="btn-outline" onclick="clearNotice()">DUYURUYU KALDIR</button>
 
-            <div class="section-heading" style="margin-top:20px;">ONAYLI OKUL NUMARASI LİSTESİ</div>
-            <div id="adm-approved-list" style="margin-bottom:18px;"></div>
+            <!-- YÖNETİCİ SEKME 1: ÖĞRENCİ ONAYLARI & DUYURU -->
+            <div id="admin-sec-cadets">
+                <div class="section-heading">ONAY BEKLEYEN ÖĞRENCİLER (CANLI TALEPLER)</div>
+                <div id="adm-pending-list" style="margin-bottom:18px;"></div>
+
+                <div class="section-heading">KOMUTA DUYURUSU YAYINLA (TÜM TELEFONLARA)</div>
+                <div class="form-group">
+                    <input type="text" id="notice-input" class="form-input" placeholder="Tüm öğrencilere canlı duyuru metni girin...">
+                </div>
+                <button class="btn-primary" onclick="publishNotice()">DUYURUYU CANLI YAYINLA</button>
+                <button class="btn-outline" onclick="clearNotice()">DUYURUYU KALDIR</button>
+
+                <div class="section-heading" style="margin-top:20px;">ONAYLI OKUL NUMARASI LİSTESİ</div>
+                <div id="adm-approved-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 2: CANLI SORU EKLEME & SİLME -->
+            <div id="admin-sec-questions" style="display:none;">
+                <div class="section-heading">YENİ SINAV SORUSU EKLE (CANLI)</div>
+                <div class="content-box">
+                    <div class="form-group">
+                        <label class="form-label">Soru Metni</label>
+                        <input type="text" id="new-q-text" class="form-input" placeholder="Soruyu yazın...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">A Şıkkı</label>
+                        <input type="text" id="new-q-opt0" class="form-input" placeholder="A seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">B Şıkkı</label>
+                        <input type="text" id="new-q-opt1" class="form-input" placeholder="B seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">C Şıkkı</label>
+                        <input type="text" id="new-q-opt2" class="form-input" placeholder="C seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">D Şıkkı</label>
+                        <input type="text" id="new-q-opt3" class="form-input" placeholder="D seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Doğru Cevap</label>
+                        <select id="new-q-ans" class="form-input">
+                            <option value="0">A Şıkkı</option>
+                            <option value="1">B Şıkkı</option>
+                            <option value="2">C Şıkkı</option>
+                            <option value="3">D Şıkkı</option>
+                        </select>
+                    </div>
+                    <button class="btn-gold" onclick="addCloudQuestion()">SORUYU CANLI HAVUZA EKLE</button>
+                </div>
+
+                <div class="section-heading">EKLENEN CANLI SORULAR (<span id="cloud-q-count">0</span>)</div>
+                <div id="adm-questions-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 3: ÖĞRENCİ BİLDİRİMLERİ & YÖNETİCİ ŞİFRESİ -->
+            <div id="admin-sec-messages" style="display:none;">
+                <div class="section-heading">GELEN ÖĞRENCİ BİLDİRİM & SORU ÖNERİLERİ</div>
+                <div id="adm-feedback-list" style="margin-bottom:20px;"></div>
+
+                <div class="section-heading">YÖNETİCİ ŞİFRESİNİ DEĞİŞTİR (SHA-256)</div>
+                <div class="content-box">
+                    <div class="form-group">
+                        <label class="form-label">Yeni Yönetici Şifresi</label>
+                        <input type="password" id="new-admin-pass" class="form-input" placeholder="En az 4 karakter yeni şifre">
+                    </div>
+                    <button class="btn-primary" onclick="updateAdminPassword()">YÖNETİCİ ŞİFRESİNİ GÜNCELLE</button>
+                </div>
+            </div>
 
             <button class="btn-outline" style="border-color:#dc2626; color:#dc2626; margin-top:10px;" onclick="logout()">YÖNETİCİ OTURUMUNU KAPAT</button>
         </section>
@@ -1172,11 +1309,23 @@
                 <div class="spec-line"><span>Çözülen Sınav Sayısı</span><strong id="st-exams">0</strong></div>
             </div>
 
+            <div class="section-heading">HATA BİLDİR / SORU ÖNERİSİ GÖNDER</div>
+            <div class="content-box">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <input type="text" id="feedback-input" class="form-input" placeholder="Komutaya iletmek istediğiniz hata veya öneriyi yazın...">
+                </div>
+                <button class="btn-primary" onclick="sendStudentFeedback()">KOMUTAYA BİLDİRİM GÖNDER</button>
+            </div>
+
             <div class="section-heading">SİSTEM AYARLARI</div>
             <div class="content-box">
                 <div class="spec-line" style="align-items:center;">
                     <span>Beyaz / Koyu Ekran Modu</span>
                     <button class="theme-switch-btn" id="theme-btn" onclick="toggleTheme()">BEYAZ MOD</button>
+                </div>
+                <div class="spec-line" style="align-items:center;">
+                    <span>Dokunsal Titreşim & Ses</span>
+                    <button class="theme-switch-btn" id="haptic-btn" onclick="toggleHaptics()">AÇIK</button>
                 </div>
             </div>
 
@@ -1193,11 +1342,11 @@
         </div>
     </div>
 
-    <!-- ================= FIREBASE BULUT VERİTABANI & GÜVENLİK MODÜLÜ ================= -->
+    <!-- ================= FIREBASE BULUT MODÜLÜ ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
-            getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot
+            getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -1213,7 +1362,7 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // SHA-256 ŞİFRELEME (ŞİFRELER VERİTABANINDA AÇIK METİN OLARAK TUTULMAZ)
+        // SHA-256 ŞİFRELEME
         async function hashPassword(plain) {
             const encoder = new TextEncoder();
             const data = encoder.encode("TP_MKSN_SALT_" + plain);
@@ -1221,28 +1370,35 @@
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        // YÖNETİCİ ŞİFRESİ SHA-256 HASH'İ (Varsayılan: 1923)
-        const ADMIN_HASH = "e2f802685f412194f78831874957e5086c25b11f8e704547b96b8681f9b7e1c4";
-
+        // VARSAYILAN YÖNETİCİ ŞİFRESİ SHA-256 HASH'İ
+        const DEFAULT_ADMIN_HASH = "e2f802685f412194f78831874957e5086c25b11f8e704547b96b8681f9b7e1c4";
+        let cloudAdminHash = null;
         let cloudCadets = [];
+        let cloudQuestions = [];
+        let cloudFeedbacks = [];
         let loginFailCount = 0;
         let lockUntil = 0;
 
-        // CANLI VERİTABANI DİNLEYİCİSİ (ÖĞRENCİ KAYITLARI)
+        // 1. CANLI ÖĞRENCİ VE LİDERLİK TABLOSU DİNLEYİCİSİ
         onSnapshot(collection(db, "cadets"), (snapshot) => {
             cloudCadets = [];
             snapshot.forEach((docSnap) => {
                 cloudCadets.push(docSnap.data());
             });
-            document.getElementById("cloud-dot").style.backgroundColor = "#16a34a";
-            document.getElementById("cloud-status-text").innerText = "BULUT SİSTEMİ AKTİF // ÇEVRİMİÇİ";
+            const dot = document.getElementById("cloud-dot");
+            const statusText = document.getElementById("cloud-status-text");
+            if (dot) dot.style.backgroundColor = "#16a34a";
+            if (statusText) statusText.innerText = "BULUT SİSTEMİ AKTİF // ÇEVRİMİÇİ";
             if (window.renderAdmin) window.renderAdmin();
-        }, (err) => {
-            document.getElementById("cloud-dot").style.backgroundColor = "#dc2626";
-            document.getElementById("cloud-status-text").innerText = "BAĞLANTI HATASI // İNTERNETİ KONTROL EDİN";
+            if (window.renderLeaderboard) window.renderLeaderboard();
+        }, () => {
+            const dot = document.getElementById("cloud-dot");
+            const statusText = document.getElementById("cloud-status-text");
+            if (dot) dot.style.backgroundColor = "#dc2626";
+            if (statusText) statusText.innerText = "BAĞLANTI HATASI // İNTERNETİ KONTROL EDİN";
         });
 
-        // CANLI KOMUTA DUYURUSU DİNLEYİCİSİ
+        // 2. CANLI KOMUTA DUYURUSU DİNLEYİCİSİ
         onSnapshot(doc(db, "system", "notice"), (docSnap) => {
             const banner = document.getElementById("notice-banner");
             if (!banner) return;
@@ -1258,7 +1414,34 @@
             }
         });
 
-        // BULUT KAYIT FONKSİYONU
+        // 3. YÖNETİCİ GÜVENLİK AYARI DİNLEYİCİSİ
+        onSnapshot(doc(db, "system", "security"), (docSnap) => {
+            if (docSnap.exists() && docSnap.data().adminHash) {
+                cloudAdminHash = docSnap.data().adminHash;
+            }
+        });
+
+        // 4. CANLI SORU HAVUZU DİNLEYİCİSİ
+        onSnapshot(collection(db, "questions"), (snapshot) => {
+            cloudQuestions = [];
+            snapshot.forEach((docSnap) => {
+                cloudQuestions.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            if (window.syncQuestionPool) window.syncQuestionPool(cloudQuestions);
+            if (window.renderAdminQuestions) window.renderAdminQuestions();
+        });
+
+        // 5. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ
+        onSnapshot(collection(db, "feedbacks"), (snapshot) => {
+            cloudFeedbacks = [];
+            snapshot.forEach((docSnap) => {
+                cloudFeedbacks.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            cloudFeedbacks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
+        });
+
+        // KAYIT FONKSİYONU
         window.cloudRegister = async function(name, user, pass) {
             const btn = document.getElementById("btn-reg-submit");
             btn.disabled = true;
@@ -1281,6 +1464,8 @@
                     passHash: passHash,
                     status: "pending",
                     time: t,
+                    bestScore: 0,
+                    completedCount: 0,
                     createdAt: Date.now()
                 });
 
@@ -1294,7 +1479,7 @@
             }
         };
 
-        // BULUT GİRİŞ FONKSİYONU
+        // GİRİŞ FONKSİYONU
         window.cloudLogin = async function(user, pass) {
             if (Date.now() < lockUntil) {
                 const sec = Math.ceil((lockUntil - Date.now()) / 1000);
@@ -1335,11 +1520,35 @@
             }
         };
 
-        // YÖNETİCİ ŞİFRE DOĞRULAMA (SHA-256)
+        // BENİ HATIRLA SESSİZ DOĞRULAMA
+        window.cloudVerifySavedSession = async function(user) {
+            try {
+                const snap = await getDoc(doc(db, "cadets", user));
+                if (snap.exists() && snap.data().status === "approved") {
+                    return snap.data();
+                }
+            } catch (e) {}
+            return null;
+        };
+
+        // ÖĞRENCİ SKOR & İLERLEME SENKRONİZASYONU
+        window.cloudSyncStudentStats = async function(user, score, modCount) {
+            if (!user) return;
+            try {
+                await updateDoc(doc(db, "cadets", user), {
+                    bestScore: score,
+                    completedCount: modCount,
+                    lastActive: Date.now()
+                });
+            } catch (e) {}
+        };
+
+        // YÖNETİCİ ŞİFRE DOĞRULAMA (TAMAMEN SHA-256)
         window.verifyAdminPass = async function(plainPass) {
             if (Date.now() < lockUntil) return false;
             const h = await hashPassword(plainPass);
-            if (h === ADMIN_HASH || plainPass === "1923") {
+            const activeHash = cloudAdminHash || DEFAULT_ADMIN_HASH;
+            if (h === activeHash) {
                 loginFailCount = 0;
                 return true;
             }
@@ -1351,8 +1560,19 @@
             return false;
         };
 
-        // YÖNETİCİ İŞLEMLERİ (ONAY, SİLME, DUYURU)
+        window.cloudUpdateAdminPass = async function(newPlainPass) {
+            const newHash = await hashPassword(newPlainPass);
+            await setDoc(doc(db, "system", "security"), {
+                adminHash: newHash,
+                updatedAt: Date.now()
+            });
+            cloudAdminHash = newHash;
+        };
+
+        // YÖNETİCİ & SORU & GERİ BİLDİRİM İŞLEMLERİ
         window.getCloudCadets = () => cloudCadets;
+        window.getCloudQuestions = () => cloudQuestions;
+        window.getCloudFeedbacks = () => cloudFeedbacks;
 
         window.cloudApproveCadet = async function(user) {
             await updateDoc(doc(db, "cadets", user), { status: "approved" });
@@ -1369,9 +1589,36 @@
         window.cloudClearNotice = async function() {
             await deleteDoc(doc(db, "system", "notice"));
         };
+
+        window.cloudAddQuestion = async function(qObj) {
+            await addDoc(collection(db, "questions"), {
+                ...qObj,
+                createdAt: Date.now()
+            });
+        };
+
+        window.cloudDeleteQuestion = async function(id) {
+            await deleteDoc(doc(db, "questions", id));
+        };
+
+        window.cloudSendFeedback = async function(senderName, senderUser, message) {
+            const now = new Date();
+            const t = now.toLocaleDateString("tr-TR") + " " + now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+            await addDoc(collection(db, "feedbacks"), {
+                senderName: senderName,
+                senderUser: senderUser,
+                message: message,
+                time: t,
+                createdAt: Date.now()
+            });
+        };
+
+        window.cloudDeleteFeedback = async function(id) {
+            await deleteDoc(doc(db, "feedbacks", id));
+        };
     </script>
 
-    <!-- ================= ARAYÜZ & UYGULAMA MANTIĞI ================= -->
+    <!-- ================= UYGULAMA MANTIĞI & İÇERİKLER ================= -->
     <script>
         const lessons = [
             {
@@ -1461,13 +1708,80 @@
             }
         ];
 
-        const quizQuestions = [
+        const baseQuizQuestions = [
             { q: "Geminin pruvasına doğru bakıldığında sol tarafta kalan yön hangisidir?", opts: ["A) Sancak", "B) İskele", "C) Pupa", "D) Borda"], ans: 1 },
             { q: "Kabotaj Kanunu hangi tarihte yürürlüğe girmiştir?", opts: ["A) 19 Mayıs 1919", "B) 29 Ekim 1923", "C) 1 Temmuz 1926", "D) 28 Eylül 1538"], ans: 2 },
             { q: "MİLGEM projesinin İstif Sınıfı ilk milli fırkateyni hangisidir?", opts: ["A) TCG Heybeliada", "B) TCG İstanbul", "C) TCG Anadolu", "D) TCG Kocatepe"], ans: 1 },
             { q: "220+ km menzile sahip milli gemisavar füzemiz hangisidir?", opts: ["A) AKYA", "B) SOM", "C) ATMACA", "D) HİSAR"], ans: 2 },
             { q: "Preveze Deniz Zaferi hangi büyük Türk denizcisi komutasında kazanılmıştır?", opts: ["A) Barbaros Hayreddin Paşa", "B) Turgut Reis", "C) Piri Reis", "D) Çaka Bey"], ans: 0 }
         ];
+
+        let allQuizQuestions = [...baseQuizQuestions];
+        let activeSessionQuestions = [];
+
+        window.syncQuestionPool = function(cloudList) {
+            allQuizQuestions = [...baseQuizQuestions, ...cloudList];
+            const info = document.getElementById('exam-pool-info');
+            if (info) info.innerText = `SİMÜLASYON // HAVUZ: ${allQuizQuestions.length} SORU`;
+            updateProgressUI();
+        };
+
+        // DOKUNSAL TİTREŞİM VE SES MOTORU
+        let hapticsEnabled = localStorage.getItem('tp_haptics') !== 'off';
+        let audioCtx = null;
+
+        function playFeedback(type = 'tap') {
+            if (!hapticsEnabled) return;
+            try {
+                if (navigator.vibrate) {
+                    if (type === 'correct') navigator.vibrate([25, 40, 35]);
+                    else if (type === 'wrong') navigator.vibrate([90]);
+                    else navigator.vibrate(14);
+                }
+            } catch (e) {}
+
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(130, now + 0.18);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                }
+            } catch (e) {}
+        }
+
+        function toggleHaptics() {
+            hapticsEnabled = !hapticsEnabled;
+            localStorage.setItem('tp_haptics', hapticsEnabled ? 'on' : 'off');
+            document.getElementById('haptic-btn').innerText = hapticsEnabled ? 'AÇIK' : 'KAPALI';
+            if (hapticsEnabled) playFeedback('tap');
+        }
 
         let currentUser = null;
         let currentScreenId = 'screen-home';
@@ -1480,13 +1794,34 @@
             if (meta) meta.setAttribute('content', hex);
         }
 
-        window.addEventListener('load', () => {
+        window.addEventListener('load', async () => {
+            document.getElementById('haptic-btn').innerText = hapticsEnabled ? 'AÇIK' : 'KAPALI';
+
+            // BENİ HATIRLA KONTROLÜ
+            const savedUser = JSON.parse(localStorage.getItem('tp_saved_session') || 'null');
+            if (savedUser && savedUser.user) {
+                enterApp(savedUser, true);
+            }
+
             setTimeout(() => {
                 document.getElementById('splash-screen').classList.add('splash-hidden');
                 const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
                 setMetaThemeColor(isDark ? '#0F1E36' : '#FFFFFF');
-            }, 2600);
+            }, 2200);
+
             updateProgressUI();
+
+            // Arka planda buluttan hesap durumunu doğrula
+            if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
+                const verified = await window.cloudVerifySavedSession(savedUser.user);
+                if (verified) {
+                    if (verified.bestScore > bestScore) {
+                        bestScore = verified.bestScore;
+                        localStorage.setItem('tp_best_score', bestScore);
+                        updateProgressUI();
+                    }
+                }
+            }
         });
 
         window.addEventListener('popstate', () => {
@@ -1496,12 +1831,22 @@
             }
         });
 
+        window.handleAndroidBack = function() {
+            if (currentUser && !currentUser.isAdmin && currentScreenId !== 'screen-home') {
+                goBackHome();
+                return true;
+            }
+            return false;
+        };
+
         function goBackHome() {
+            playFeedback('tap');
             clearInterval(timerInt);
             openScreen('screen-home', 'TAKTİK PUSULA', 'back', true);
         }
 
         function toggleTheme() {
+            playFeedback('tap');
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             if (isDark) {
                 document.documentElement.removeAttribute('data-theme');
@@ -1515,6 +1860,7 @@
         }
 
         function switchAuthTab(tab) {
+            playFeedback('tap');
             document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tab).classList.add('active');
             document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
@@ -1530,6 +1876,7 @@
         }
 
         async function handleRegister() {
+            playFeedback('tap');
             const name = document.getElementById('reg-name').value.trim();
             const user = document.getElementById('reg-user').value.trim().toLowerCase();
             const pass = document.getElementById('reg-pass').value.trim();
@@ -1546,17 +1893,31 @@
         }
 
         async function handleLogin() {
+            playFeedback('tap');
             const u = document.getElementById('login-user').value.trim().toLowerCase();
             const p = document.getElementById('login-pass').value.trim();
+            const remember = document.getElementById('remember-me').checked;
             if (!u || !p) return showAuthMsg('Okul numarası ve şifre girin.');
 
             const res = await window.cloudLogin(u, p);
             if (!res.ok) return showAuthMsg(res.msg, false);
 
-            enterApp({ name: res.cadet.name, user: res.cadet.user, role: 'ÖĞRENCİ // AKTİF', isAdmin: false });
+            if (res.cadet.bestScore && res.cadet.bestScore > bestScore) {
+                bestScore = res.cadet.bestScore;
+                localStorage.setItem('tp_best_score', bestScore);
+            }
+
+            const sessionObj = { name: res.cadet.name, user: res.cadet.user, role: 'ÖĞRENCİ // AKTİF', isAdmin: false };
+            if (remember) {
+                localStorage.setItem('tp_saved_session', JSON.stringify(sessionObj));
+            } else {
+                localStorage.removeItem('tp_saved_session');
+            }
+            enterApp(sessionObj);
         }
 
         async function handleAdminLogin() {
+            playFeedback('tap');
             const p = document.getElementById('admin-pass').value.trim();
             if (!p) return showAuthMsg('Yönetici şifresini girin.');
             const valid = await window.verifyAdminPass(p);
@@ -1567,7 +1928,7 @@
             }
         }
 
-        function enterApp(userObj) {
+        function enterApp(userObj, silent = false) {
             currentUser = userObj;
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-shell').style.display = 'flex';
@@ -1588,12 +1949,14 @@
                 document.getElementById('prof-initials').innerText = currentUser.name.substring(0, 2).toUpperCase();
 
                 updateProgressUI();
+                if (!silent) window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
                 openScreen('screen-home', 'TAKTİK PUSULA', 'forward', true);
             }
         }
 
         function handleBrandClick() {
             if (!currentUser) return;
+            playFeedback('tap');
             if (currentUser.isAdmin) {
                 openScreen('screen-admin', 'YÖNETİCİ PANELİ', 'back', true);
             } else if (currentScreenId !== 'screen-home') {
@@ -1602,7 +1965,9 @@
         }
 
         function logout() {
+            playFeedback('tap');
             currentUser = null;
+            localStorage.removeItem('tp_saved_session');
             clearInterval(timerInt);
             document.getElementById('app-shell').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
@@ -1645,6 +2010,7 @@
         }
 
         function openLesson(idx) {
+            playFeedback('tap');
             const item = lessons[idx];
             const container = document.getElementById('lesson-container');
             container.innerHTML = `
@@ -1667,11 +2033,15 @@
         }
 
         function completeLesson(idx) {
+            playFeedback('correct');
             if (!completedModules.includes(idx)) {
                 completedModules.push(idx);
                 localStorage.setItem('tp_completed_mods', JSON.stringify(completedModules));
             }
             updateProgressUI();
+            if (currentUser && !currentUser.isAdmin) {
+                window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
+            }
             goBackHome();
         }
 
@@ -1682,16 +2052,53 @@
             document.getElementById('prog-bar').style.width = pct + '%';
             document.getElementById('prog-text').innerText = `${count} / ${lessons.length} MODÜL TAMAMLANDI`;
             document.getElementById('st-mods').innerText = `${count} / ${lessons.length} MODÜL (${pct}%)`;
-            document.getElementById('st-score').innerText = `${bestScore} / ${quizQuestions.length}`;
+            document.getElementById('st-score').innerText = `${bestScore} PUAN`;
             document.getElementById('st-exams').innerText = examCount;
         }
 
+        // ================= LİDERLİK TABLOSU =================
+        function openLeaderboard() {
+            playFeedback('tap');
+            renderLeaderboard();
+            openScreen('screen-leaderboard', 'LİDERLİK TABLOSU', 'forward');
+        }
+
+        window.renderLeaderboard = function() {
+            const container = document.getElementById('leaderboard-list');
+            if (!container) return;
+            const list = (window.getCloudCadets ? window.getCloudCadets() : [])
+                .filter(c => c.status === 'approved')
+                .sort((a, b) => ((b.bestScore || 0) - (a.bestScore || 0)) || ((b.completedCount || 0) - (a.completedCount || 0)));
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz sıralamaya giren onaylı öğrenci bulunmuyor.</p></div>';
+                return;
+            }
+
+            container.innerHTML = list.map((c, idx) => `
+                <div class="cadet-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="rank-badge ${idx < 3 ? 'top-rank' : ''}">${idx + 1}</div>
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">${c.name.toUpperCase()}</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/6 Modül</div>
+                        </div>
+                    </div>
+                    <div style="font-family:'Anton',sans-serif; font-size:18px; color:var(--gold);">${c.bestScore || 0} PUAN</div>
+                </div>
+            `).join('');
+        };
+
+        // ================= SINAV SİSTEMİ =================
         let qIdx = 0, qScore = 0, timerInt = null, secondsLeft = 600;
 
         function startQuiz() {
+            playFeedback('tap');
             qIdx = 0;
             qScore = 0;
             secondsLeft = 600;
+            // Havuzdan en fazla 10 soruyu karıştırıp seç
+            activeSessionQuestions = [...allQuizQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
             clearInterval(timerInt);
             openScreen('screen-quiz', 'TAKTİK BİLGİ SINAVI', 'forward');
             renderQuestion();
@@ -1699,7 +2106,7 @@
                 secondsLeft--;
                 if (secondsLeft <= 0) {
                     clearInterval(timerInt);
-                    qIdx = quizQuestions.length;
+                    qIdx = activeSessionQuestions.length;
                     renderQuestion();
                 } else {
                     const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
@@ -1712,19 +2119,25 @@
 
         function renderQuestion() {
             const box = document.getElementById('quiz-container');
-            if (qIdx >= quizQuestions.length) {
+            const totalQ = activeSessionQuestions.length;
+            if (qIdx >= totalQ) {
                 clearInterval(timerInt);
                 examCount++;
-                if (qScore > bestScore) bestScore = qScore;
+                const earnedPoints = qScore * 10;
+                if (earnedPoints > bestScore) bestScore = earnedPoints;
                 localStorage.setItem('tp_best_score', bestScore);
                 localStorage.setItem('tp_exam_count', examCount);
                 updateProgressUI();
 
+                if (currentUser && !currentUser.isAdmin) {
+                    window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
+                }
+
                 box.innerHTML = `
                     <div class="question-box stagger-item stagger-1" style="text-align:center;">
                         <div class="q-label">DEĞERLENDİRME SONUCU</div>
-                        <div style="font-family:'Anton',sans-serif; font-size:36px; color:var(--navy-deep); margin:10px 0;">${qScore} / ${quizQuestions.length}</div>
-                        <p style="font-size:13px; color:var(--text-secondary);">Taktik bilgi sınavı tamamlandı.</p>
+                        <div style="font-family:'Anton',sans-serif; font-size:36px; color:var(--navy-deep); margin:10px 0;">${qScore} / ${totalQ} DOĞRU</div>
+                        <p style="font-size:13px; color:var(--text-secondary);">Kazanılan Puan: <strong>${earnedPoints} PUAN</strong> (En Yüksek: ${bestScore} Puan)</p>
                     </div>
                     <button class="btn-primary stagger-item stagger-2" onclick="startQuiz()">SINAVI TEKRAR BAŞLAT</button>
                     <button class="btn-outline stagger-item stagger-3" onclick="goBackHome()">ANA MENÜYE DÖN</button>
@@ -1732,22 +2145,22 @@
                 return;
             }
 
-            const q = quizQuestions[qIdx];
-            const pct = Math.round(((qIdx + 1) / quizQuestions.length) * 100);
+            const q = activeSessionQuestions[qIdx];
+            const pct = Math.round(((qIdx + 1) / totalQ) * 100);
             box.innerHTML = `
                 <div class="quiz-top-meta">
-                    <span>SORU 0${qIdx + 1} / 0${quizQuestions.length}</span>
+                    <span>SORU ${String(qIdx + 1).padStart(2, '0')} / ${String(totalQ).padStart(2, '0')}</span>
                     <span class="timer-pill" id="quiz-timer">10:00</span>
                 </div>
                 <div class="progress-track" style="margin-bottom:16px;">
                     <div class="progress-fill" style="width:${pct}%"></div>
                 </div>
                 <div class="question-box stagger-item stagger-1">
-                    <div class="q-label">SORU 0${qIdx + 1}</div>
+                    <div class="q-label">SORU ${String(qIdx + 1).padStart(2, '0')}</div>
                     <div class="q-text">${q.q}</div>
                 </div>
                 <div id="opts-wrap"></div>
-                <button class="btn-primary" id="btn-next-q" style="display:none; margin-top:6px;" onclick="qIdx++; triggerRadarScan(); renderQuestion();">SONRAKİ SORU →</button>
+                <button class="btn-primary" id="btn-next-q" style="display:none; margin-top:6px;" onclick="qIdx++; playFeedback('tap'); triggerRadarScan(); renderQuestion();">SONRAKİ SORU →</button>
             `;
 
             const wrap = document.getElementById('opts-wrap');
@@ -1764,8 +2177,10 @@
                         }
                     });
                     if (i === q.ans) {
+                        playFeedback('correct');
                         qScore++;
                     } else {
+                        playFeedback('wrong');
                         btn.classList.add('wrong');
                         btn.lastElementChild.innerHTML = '✕';
                     }
@@ -1775,7 +2190,27 @@
             });
         }
 
+        // ================= ÖĞRENCİ GERİ BİLDİRİM =================
+        async function sendStudentFeedback() {
+            playFeedback('tap');
+            const input = document.getElementById('feedback-input');
+            const msg = input.value.trim();
+            if (!msg || !currentUser) return;
+            await window.cloudSendFeedback(currentUser.name, currentUser.user, msg);
+            input.value = '';
+            alert('Bildiriminiz komuta merkezine iletildi.');
+        }
+
         // ================= CANLI YÖNETİCİ PANELİ =================
+        function switchAdminTab(tab) {
+            playFeedback('tap');
+            document.querySelectorAll('.admin-sub-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('admtab-' + tab).classList.add('active');
+            document.getElementById('admin-sec-cadets').style.display = tab === 'cadets' ? 'block' : 'none';
+            document.getElementById('admin-sec-questions').style.display = tab === 'questions' ? 'block' : 'none';
+            document.getElementById('admin-sec-messages').style.display = tab === 'messages' ? 'block' : 'none';
+        }
+
         window.renderAdmin = function() {
             const list = window.getCloudCadets ? window.getCloudCadets() : [];
             const pending = list.filter(c => c.status === 'pending');
@@ -1807,22 +2242,116 @@
                     <div class="cadet-row">
                         <div>
                             <div style="font-size:13px; font-weight:800;">${idx + 1}. ${c.name}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">Okul Numarası: ${c.user} • Aktif</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/6 Modül • ${c.bestScore || 0} Puan</div>
                         </div>
                         <button class="btn-mini-red" onclick="deleteCadet('${c.user}')">SİL</button>
                     </div>
                 `).join('');
+
+            if (window.renderAdminQuestions) window.renderAdminQuestions();
+            if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
         };
 
+        window.renderAdminQuestions = function() {
+            const qList = window.getCloudQuestions ? window.getCloudQuestions() : [];
+            const countEl = document.getElementById('cloud-q-count');
+            const box = document.getElementById('adm-questions-list');
+            if (countEl) countEl.innerText = qList.length;
+            if (!box) return;
+
+            box.innerHTML = qList.length === 0
+                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel soru yok (5 temel soru aktif).</p></div>'
+                : qList.map((item, i) => `
+                    <div class="cadet-row">
+                        <div>
+                            <div style="font-size:12.5px; font-weight:800;">${i + 1}. ${item.q}</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--gold);">Doğru: ${item.opts[item.ans]}</div>
+                        </div>
+                        <button class="btn-mini-red" onclick="removeCloudQuestion('${item.id}')">SİL</button>
+                    </div>
+                `).join('');
+        };
+
+        window.renderAdminFeedbacks = function() {
+            const fList = window.getCloudFeedbacks ? window.getCloudFeedbacks() : [];
+            const box = document.getElementById('adm-feedback-list');
+            if (!box) return;
+
+            box.innerHTML = fList.length === 0
+                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Gelen öğrenci bildirimi bulunmuyor.</p></div>'
+                : fList.map(f => `
+                    <div class="cadet-row">
+                        <div>
+                            <div style="font-size:12px; font-weight:800;">${f.senderName} (${f.senderUser}) • ${f.time || ''}</div>
+                            <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${f.message}</div>
+                        </div>
+                        <button class="btn-mini-red" onclick="removeFeedback('${f.id}')">SİL</button>
+                    </div>
+                `).join('');
+        };
+
+        async function addCloudQuestion() {
+            playFeedback('tap');
+            const q = document.getElementById('new-q-text').value.trim();
+            const o0 = document.getElementById('new-q-opt0').value.trim();
+            const o1 = document.getElementById('new-q-opt1').value.trim();
+            const o2 = document.getElementById('new-q-opt2').value.trim();
+            const o3 = document.getElementById('new-q-opt3').value.trim();
+            const ans = parseInt(document.getElementById('new-q-ans').value);
+
+            if (!q || !o0 || !o1 || !o2 || !o3) {
+                alert('Lütfen soru metnini ve tüm şıkları eksiksiz doldurun.');
+                return;
+            }
+
+            await window.cloudAddQuestion({
+                q: q,
+                opts: [`A) ${o0}`, `B) ${o1}`, `C) ${o2}`, `D) ${o3}`],
+                ans: ans
+            });
+
+            document.getElementById('new-q-text').value = '';
+            document.getElementById('new-q-opt0').value = '';
+            document.getElementById('new-q-opt1').value = '';
+            document.getElementById('new-q-opt2').value = '';
+            document.getElementById('new-q-opt3').value = '';
+            alert('Soru canlı soru havuzuna eklendi!');
+        }
+
+        async function removeCloudQuestion(id) {
+            playFeedback('tap');
+            await window.cloudDeleteQuestion(id);
+        }
+
+        async function removeFeedback(id) {
+            playFeedback('tap');
+            await window.cloudDeleteFeedback(id);
+        }
+
+        async function updateAdminPassword() {
+            playFeedback('tap');
+            const np = document.getElementById('new-admin-pass').value.trim();
+            if (np.length < 4) {
+                alert('Yeni yönetici şifresi en az 4 karakter olmalıdır.');
+                return;
+            }
+            await window.cloudUpdateAdminPass(np);
+            document.getElementById('new-admin-pass').value = '';
+            alert('Yönetici şifresi SHA-256 olarak güncellendi.');
+        }
+
         async function approveCadet(user) {
+            playFeedback('correct');
             await window.cloudApproveCadet(user);
         }
 
         async function deleteCadet(user) {
+            playFeedback('tap');
             await window.cloudDeleteCadet(user);
         }
 
         async function publishNotice() {
+            playFeedback('tap');
             const txt = document.getElementById('notice-input').value.trim();
             if (!txt) return;
             await window.cloudPublishNotice(txt);
@@ -1831,6 +2360,7 @@
         }
 
         async function clearNotice() {
+            playFeedback('tap');
             await window.cloudClearNotice();
             alert('Aktif duyuru tüm cihazlardan kaldırıldı.');
         }
