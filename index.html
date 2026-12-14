@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* ================= 4. TEMA: SAF BEYAZ & ÇELİK MAVİSİ (VARSAYILAN) ================= */
+        /* ================= TEMA: SAF BEYAZ & ÇELİK MAVİSİ (VARSAYILAN) ================= */
         :root {
             --bg-primary: #FFFFFF;
             --bg-secondary: #F1F5F9;
@@ -95,6 +95,7 @@
         .splash-hidden {
             opacity: 0 !important;
             visibility: hidden !important;
+            pointer-events: none !important;
         }
 
         .splash-center {
@@ -1599,7 +1600,7 @@
             if (window.renderAdminLessonCards) window.renderAdminLessonCards();
         });
 
-        // 5. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ (SADECE YÖNETİCİ OTURUMUNDA ÇALIŞIR)
+        // 5. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ (YÖNETİCİ OTURUMUNDA ÇALIŞIR)
         let unsubFeedbacks = null;
         window.startAdminFeedbackListener = function() {
             if (unsubFeedbacks) unsubFeedbacks();
@@ -1610,7 +1611,9 @@
                 });
                 cloudFeedbacks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
-            }, () => {});
+            }, (err) => {
+                console.warn("Bildirim dinleme hatası:", err);
+            });
         };
 
         // KAYIT FONKSİYONU
@@ -1713,7 +1716,7 @@
             } catch (e) {}
         };
 
-        // YÖNETİCİ GİRİŞİ (GERÇEK FIREBASE AUTHENTICATION)
+        // YÖNETİCİ GİRİŞİ (FIREBASE AUTHENTICATION)
         window.verifyAdminPass = async function(plainPass) {
             if (Date.now() < lockUntil) return false;
             const btn = document.getElementById("btn-admin-submit");
@@ -2107,6 +2110,13 @@
             if (meta) meta.setAttribute('content', hex);
         }
 
+        function hideSplashScreen() {
+            const sp = document.getElementById('splash-screen');
+            if (sp) sp.classList.add('splash-hidden');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            setMetaThemeColor(isDark ? '#0F1E36' : '#FFFFFF');
+        }
+
         window.addEventListener('load', async () => {
             document.getElementById('haptic-btn').innerText = hapticsEnabled ? 'AÇIK' : 'KAPALI';
 
@@ -2115,22 +2125,15 @@
                 enterApp(savedUser, true);
             }
 
-            setTimeout(() => {
-                document.getElementById('splash-screen').classList.add('splash-hidden');
-                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                setMetaThemeColor(isDark ? '#0F1E36' : '#FFFFFF');
-            }, 2200);
-
+            setTimeout(hideSplashScreen, 2200);
             updateProgressUI();
 
             if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
                 const verified = await window.cloudVerifySavedSession(savedUser.user);
-                if (verified) {
-                    if (verified.bestScore > bestScore) {
-                        bestScore = verified.bestScore;
-                        localStorage.setItem('tp_best_score', bestScore);
-                        updateProgressUI();
-                    }
+                if (verified && verified.bestScore > bestScore) {
+                    bestScore = verified.bestScore;
+                    localStorage.setItem('tp_best_score', bestScore);
+                    updateProgressUI();
                 }
             }
         });
@@ -2235,7 +2238,7 @@
             if (valid) {
                 enterApp({ name: 'MKSN KOMUTA', user: 'ADMIN', role: 'YÖNETİCİ // KOMUTA', isAdmin: true });
             } else {
-                showAuthMsg('Hatalı yönetici şifresi!');
+                showAuthMsg('Hatalı yönetici şifresi veya Firebase Auth kullanıcısı bulunamadı!');
             }
         }
 
@@ -2541,9 +2544,13 @@
             const input = document.getElementById('feedback-input');
             const msg = input.value.trim();
             if (!msg || !currentUser) return;
-            await window.cloudSendFeedback(currentUser.name, currentUser.user, msg);
-            input.value = '';
-            alert('Bildiriminiz komuta merkezine iletildi.');
+            try {
+                await window.cloudSendFeedback(currentUser.name, currentUser.user, msg);
+                input.value = '';
+                alert('Bildiriminiz komuta merkezine iletildi.');
+            } catch (e) {
+                alert('Bildirim gönderilemedi: ' + (e.code || e.message));
+            }
         }
 
         // ================= CANLI YÖNETİCİ PANELİ =================
@@ -2671,13 +2678,13 @@
                 document.getElementById('new-card-bullets').value = '';
                 alert('Yeni bilgi kartı ilgili modüle canlı olarak eklendi!');
             } catch (e) {
-                alert('Yetki veya bağlantı hatası! Yönetici oturumunuzu kontrol edin.');
+                alert('Hata detayı: ' + (e.code || e.message));
             }
         }
 
         async function removeCloudLessonCard(id) {
             playFeedback('tap');
-            await window.cloudDeleteLessonCard(id);
+            try { await window.cloudDeleteLessonCard(id); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
         window.renderAdminQuestions = function() {
@@ -2745,18 +2752,18 @@
                 document.getElementById('new-q-opt3').value = '';
                 alert('Soru canlı soru havuzuna eklendi!');
             } catch (e) {
-                alert('Yetki veya bağlantı hatası! Yönetici oturumunuzu kontrol edin.');
+                alert('Hata detayı: ' + (e.code || e.message));
             }
         }
 
         async function removeCloudQuestion(id) {
             playFeedback('tap');
-            await window.cloudDeleteQuestion(id);
+            try { await window.cloudDeleteQuestion(id); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
         async function removeFeedback(id) {
             playFeedback('tap');
-            await window.cloudDeleteFeedback(id);
+            try { await window.cloudDeleteFeedback(id); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
         async function updateAdminPassword() {
@@ -2777,15 +2784,15 @@
 
         async function approveCadet(user) {
             playFeedback('correct');
-            await window.cloudApproveCadet(user);
+            try { await window.cloudApproveCadet(user); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
         async function deleteCadet(user) {
             playFeedback('tap');
-            await window.cloudDeleteCadet(user);
+            try { await window.cloudDeleteCadet(user); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
-                async function publishNotice() {
+        async function publishNotice() {
             playFeedback('tap');
             const txt = document.getElementById('notice-input').value.trim();
             if (!txt) return;
@@ -2798,13 +2805,23 @@
             }
         }
 
-        }
-
         async function clearNotice() {
             playFeedback('tap');
-            await window.cloudClearNotice();
-            alert('Aktif duyuru tüm cihazlardan kaldırıldı.');
+            try {
+                await window.cloudClearNotice();
+                alert('Aktif duyuru tüm cihazlardan kaldırıldı.');
+            } catch (e) {
+                alert('Hata detayı: ' + (e.code || e.message));
+            }
         }
+    </script>
+
+    <!-- BAĞIMSIZ SPLASH EMNİYET KİLİDİ -->
+    <script>
+        setTimeout(function() {
+            var sp = document.getElementById('splash-screen');
+            if (sp) sp.classList.add('splash-hidden');
+        }, 2500);
     </script>
 </body>
 </html>
