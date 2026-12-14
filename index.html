@@ -425,12 +425,13 @@
         }
 
         .screen.active .stagger-1 { animation-delay: 0.04s; }
-        .screen.active .stagger-2 { animation-delay: 0.09s; }
-        .screen.active .stagger-3 { animation-delay: 0.14s; }
-        .screen.active .stagger-4 { animation-delay: 0.19s; }
-        .screen.active .stagger-5 { animation-delay: 0.24s; }
-        .screen.active .stagger-6 { animation-delay: 0.29s; }
-        .screen.active .stagger-7 { animation-delay: 0.34s; }
+        .screen.active .stagger-2 { animation-delay: 0.08s; }
+        .screen.active .stagger-3 { animation-delay: 0.12s; }
+        .screen.active .stagger-4 { animation-delay: 0.16s; }
+        .screen.active .stagger-5 { animation-delay: 0.20s; }
+        .screen.active .stagger-6 { animation-delay: 0.24s; }
+        .screen.active .stagger-7 { animation-delay: 0.28s; }
+        .screen.active .stagger-8 { animation-delay: 0.32s; }
 
         /* ================= HOŞGELDİN KARŞILAMA ALANI ================= */
         .welcome-block { margin-bottom: 18px; }
@@ -541,26 +542,47 @@
             box-shadow: inset 0 0 0 1px var(--gold);
         }
 
+        .mod-card.exam-card {
+            background-color: #0F1E36;
+            border-color: var(--gold);
+        }
+
+        .mod-card.exam-card .mod-num {
+            color: var(--gold);
+        }
+
+        .mod-card.exam-card .mod-title {
+            color: #FFFFFF;
+        }
+
+        .mod-card.exam-card .mod-sub {
+            color: #C9A24B;
+        }
+
+        .mod-card.exam-card .mod-icon-wrap {
+            color: #C9A24B;
+        }
+
         .mod-left { display: flex; flex-direction: column; }
 
         .mod-num {
             font-family: 'Anton', sans-serif;
-            font-size: 15px;
+            font-size: 14px;
             color: var(--steel-blue);
             margin-bottom: 2px;
         }
 
         .mod-title {
             font-family: 'Anton', sans-serif;
-            font-size: 17px;
-            letter-spacing: 0.6px;
+            font-size: 15.5px;
+            letter-spacing: 0.5px;
             line-height: 1.15;
             color: var(--navy-deep);
             margin-bottom: 3px;
         }
 
         .mod-sub {
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
             color: var(--text-secondary);
             letter-spacing: 0.4px;
@@ -569,8 +591,8 @@
 
         .mod-icon-wrap {
             flex-shrink: 0;
-            width: 44px;
-            height: 44px;
+            width: 38px;
+            height: 38px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -581,41 +603,6 @@
         .mod-card:active .mod-icon-wrap {
             color: var(--gold);
             transform: scale(1.06);
-        }
-
-        .exam-banner {
-            background-color: #0F1E36;
-            color: #FFFFFF;
-            padding: 16px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            margin-bottom: 10px;
-            border: 1.5px solid #0F1E36;
-            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s;
-        }
-
-        [data-theme="dark"] .exam-banner { border-color: var(--gold); }
-
-        .exam-banner:active {
-            transform: scale(0.975);
-            border-color: var(--gold);
-        }
-
-        .exam-title {
-            font-family: 'Anton', sans-serif;
-            font-size: 18px;
-            letter-spacing: 1px;
-            color: #FFFFFF;
-            margin-bottom: 2px;
-        }
-
-        .exam-sub {
-            font-size: 10px;
-            font-weight: 700;
-            color: #C9A24B;
-            letter-spacing: 1px;
         }
 
         /* ================= DERS OKUMA EKRANI ================= */
@@ -1066,21 +1053,22 @@
                 <div class="progress-track">
                     <div class="progress-fill" id="prog-bar"></div>
                 </div>
-                <div class="progress-sub" id="prog-text">0 / 6 MODÜL TAMAMLANDI</div>
+                <div class="progress-sub" id="prog-text">0 / 7 MODÜL TAMAMLANDI</div>
             </div>
 
             <div class="section-heading">KOMUTA VE EĞİTİM MODÜLLERİ</div>
 
-            <!-- 6 Modül Kartı -->
+            <!-- 8 Kutu (7 Eğitim Modülü + 1 Dinamik Deneme Sınavı) -->
             <div class="modules-grid">
+                <!-- 1. Atatürk ile İlgili Bilgiler -->
                 <div class="mod-card stagger-item stagger-1" onclick="openLesson(0)">
                     <div class="mod-left">
                         <span class="mod-num">01</span>
-                        <div class="mod-title">ATATÜRK</div>
+                        <div class="mod-title">ATATÜRK İLE İLGİLİ BİLGİLER</div>
                         <div class="mod-sub">Denizcilik Vizyonu</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 18 C12 10, 36 10, 36 18 L34 25 L14 25 Z"/>
                             <path d="M15 25 L16 33 C16 38, 21 41, 24 41 C27 41, 32 38, 32 33 L33 25"/>
                             <path d="M19 32 Q21.5 30, 24 32 Q26.5 30, 29 32"/>
@@ -1088,14 +1076,15 @@
                     </div>
                 </div>
 
+                <!-- 2. Aziz Şehitlerimiz -->
                 <div class="mod-card stagger-item stagger-2" onclick="openLesson(1)">
                     <div class="mod-left">
                         <span class="mod-num">02</span>
-                        <div class="mod-title">DENİZ TARİHİ</div>
-                        <div class="mod-sub">Şanlı Şehitlerimiz</div>
+                        <div class="mod-title">AZİZ ŞEHİTLERİMİZ</div>
+                        <div class="mod-sub">Şanlı Deniz Tarihi</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="8" y1="8" x2="8" y2="42"/>
                             <path d="M8 11 Q18 7, 26 11 T42 11 L42 29 Q32 33, 24 29 T8 29 Z"/>
                             <path d="M23 15.5 A5 5 0 1 0 23 24.5 A3.8 3.8 0 1 1 23 15.5 Z"/>
@@ -1104,14 +1093,34 @@
                     </div>
                 </div>
 
+                <!-- 3. Akademi ile İlgili Bilgiler -->
                 <div class="mod-card stagger-item stagger-3" onclick="openLesson(2)">
                     <div class="mod-left">
                         <span class="mod-num">03</span>
+                        <div class="mod-title">AKADEMİ İLE İLGİLİ BİLGİLER</div>
+                        <div class="mod-sub">Deniz Harp Okulu</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="24,6 6,16 42,16"/>
+                            <line x1="11" y1="16" x2="11" y2="35"/>
+                            <line x1="20" y1="16" x2="20" y2="35"/>
+                            <line x1="28" y1="16" x2="28" y2="35"/>
+                            <line x1="37" y1="16" x2="37" y2="35"/>
+                            <rect x="6" y="35" width="36" height="5"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 4. TEDE Notları -->
+                <div class="mod-card stagger-item stagger-4" onclick="openLesson(3)">
+                    <div class="mod-left">
+                        <span class="mod-num">04</span>
                         <div class="mod-title">TEDE NOTLARI</div>
                         <div class="mod-sub">Temel Denizcilik</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
                             <circle cx="24" cy="24" r="17"/>
                             <circle cx="24" cy="24" r="12" stroke-width="1.2"/>
                             <polygon points="24,5 27.5,20.5 43,24 27.5,27.5 24,43 20.5,27.5 5,24 20.5,20.5"/>
@@ -1120,14 +1129,34 @@
                     </div>
                 </div>
 
-                <div class="mod-card stagger-item stagger-4" onclick="openLesson(3)">
+                <!-- 5. Bilgi Kitapçığı -->
+                <div class="mod-card stagger-item stagger-5" onclick="openLesson(4)">
                     <div class="mod-left">
-                        <span class="mod-num">04</span>
-                        <div class="mod-title">DONANMA</div>
-                        <div class="mod-sub">Gemi ve Birlikler</div>
+                        <span class="mod-num">05</span>
+                        <div class="mod-title">BİLGİ KİTAPÇIĞI</div>
+                        <div class="mod-sub">Harbiyeli Rehberi</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 10 H21 C23 10, 24 11, 24 13 V38 C24 36, 23 35, 21 35 H8 Z"/>
+                            <path d="M40 10 H27 C25 10, 24 11, 24 13 V38 C24 36, 25 35, 27 35 H40 Z"/>
+                            <line x1="12" y1="17" x2="19" y2="17"/>
+                            <line x1="12" y1="23" x2="19" y2="23"/>
+                            <line x1="29" y1="17" x2="36" y2="17"/>
+                            <line x1="29" y1="23" x2="36" y2="23"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 6. Donanmadaki Gemiler -->
+                <div class="mod-card stagger-item stagger-6" onclick="openLesson(5)">
+                    <div class="mod-left">
+                        <span class="mod-num">06</span>
+                        <div class="mod-title">DONANMADAKİ GEMİLER</div>
+                        <div class="mod-sub">Platform Envanteri</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="4,29 44,29 40,36 8,36"/>
                             <polygon points="15,29 19,21 31,21 35,29"/>
                             <line x1="24" y1="21" x2="24" y2="12"/>
@@ -1138,14 +1167,15 @@
                     </div>
                 </div>
 
-                <div class="mod-card stagger-item stagger-5" onclick="openLesson(4)">
+                <!-- 7. Milli Savunma Ürünleri -->
+                <div class="mod-card stagger-item stagger-7" onclick="openLesson(6)">
                     <div class="mod-left">
-                        <span class="mod-num">05</span>
-                        <div class="mod-title">SAVUNMA</div>
-                        <div class="mod-sub">Milli Sistemler</div>
+                        <span class="mod-num">07</span>
+                        <div class="mod-title">MİLLİ SAVUNMA ÜRÜNLERİ</div>
+                        <div class="mod-sub">Yerli Sistemler</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M24 6 L39 12 V24 C39 33, 32 39, 24 42 C16 39, 9 33, 9 24 V12 Z"/>
                             <path d="M18 30 L30 18 M25 18 H30 V23"/>
                             <path d="M16 26 L18 30 L22 32"/>
@@ -1153,31 +1183,24 @@
                     </div>
                 </div>
 
-                <div class="mod-card stagger-item stagger-6" onclick="openLesson(5)">
+                <!-- 8. Dinamik Deneme Sınavı -->
+                <div class="mod-card exam-card stagger-item stagger-8" onclick="startQuiz()">
                     <div class="mod-left">
-                        <span class="mod-num">06</span>
-                        <div class="mod-title">KURALLAR</div>
-                        <div class="mod-sub">Askeri Disiplin</div>
+                        <span class="mod-num">08 // SINAV</span>
+                        <div class="mod-title">DİNAMİK DENEME SINAVI</div>
+                        <div class="mod-sub" id="exam-pool-info">CANLI SORU HAVUZU</div>
                     </div>
                     <div class="mod-icon-wrap">
-                        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M13 8 H35 V33 L24 41 L13 33 Z"/>
-                            <circle cx="24" cy="15" r="2.5"/>
-                            <polyline points="17,22 24,27 31,22"/>
-                            <polyline points="17,27 24,32 31,27"/>
-                            <polyline points="17,32 24,37 31,32"/>
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="24" cy="24" r="17"/>
+                            <circle cx="24" cy="24" r="9"/>
+                            <line x1="24" y1="3" x2="24" y2="11"/>
+                            <line x1="24" y1="37" x2="24" y2="45"/>
+                            <line x1="3" y1="24" x2="11" y2="24"/>
+                            <line x1="37" y1="24" x2="45" y2="24"/>
                         </svg>
                     </div>
                 </div>
-            </div>
-
-            <!-- Taktik Bilgi Sınavı Kartı -->
-            <div class="exam-banner stagger-item stagger-7" onclick="startQuiz()">
-                <div>
-                    <div class="exam-title">TAKTİK BİLGİ SINAVI</div>
-                    <div class="exam-sub" id="exam-pool-info">SİMÜLASYON // CANLI SORU HAVUZU</div>
-                </div>
-                <span style="color:#FFFFFF; font-size:20px; font-weight:800;">→</span>
             </div>
         </main>
 
@@ -1198,7 +1221,7 @@
             <button class="btn-outline" style="margin-top:14px;" onclick="goBackHome()">ANA MENÜYE DÖN</button>
         </section>
 
-        <!-- ================= YÖNETİCİ PANELİ (CANLI ONAY, SORU EKLEME, MESAJLAR, GÜVENLİK) ================= -->
+        <!-- ================= YÖNETİCİ PANELİ ================= -->
         <section id="screen-admin" class="screen">
             <div class="stat-pair">
                 <div class="stat-tile gold-tile">
@@ -1304,8 +1327,8 @@
 
             <div class="section-heading">EĞİTİM VE SINAV İSTATİSTİKLERİ</div>
             <div class="content-box">
-                <div class="spec-line"><span>Tamamlanan Modül</span><strong id="st-mods">0 / 6 MODÜL</strong></div>
-                <div class="spec-line"><span>En Yüksek Sınav Skoru</span><strong id="st-score">0 / 5</strong></div>
+                <div class="spec-line"><span>Tamamlanan Modül</span><strong id="st-mods">0 / 7 MODÜL</strong></div>
+                <div class="spec-line"><span>En Yüksek Sınav Skoru</span><strong id="st-score">0 PUAN</strong></div>
                 <div class="spec-line"><span>Çözülen Sınav Sayısı</span><strong id="st-exams">0</strong></div>
             </div>
 
@@ -1370,8 +1393,6 @@
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        // VARSAYILAN YÖNETİCİ ŞİFRESİ SHA-256 HASH'İ
-        const DEFAULT_ADMIN_HASH = "e2f802685f412194f78831874957e5086c25b11f8e704547b96b8681f9b7e1c4";
         let cloudAdminHash = null;
         let cloudCadets = [];
         let cloudQuestions = [];
@@ -1545,25 +1566,25 @@
 
         // YÖNETİCİ ŞİFRE DOĞRULAMA (TAMAMEN SHA-256)
         window.verifyAdminPass = async function(plainPass) {
-    if (Date.now() < lockUntil) return false;
-    const h = await hashPassword(plainPass);
-    if (cloudAdminHash) {
-        if (h === cloudAdminHash) {
-            loginFailCount = 0;
-            return true;
-        }
-    } else if (plainPass === "1923") {
-        await window.cloudUpdateAdminPass(plainPass);
-        loginFailCount = 0;
-        return true;
-    }
-    loginFailCount++;
-    if (loginFailCount >= 5) {
-        lockUntil = Date.now() + 30000;
-        loginFailCount = 0;
-    }
-    return false;
-};
+            if (Date.now() < lockUntil) return false;
+            const h = await hashPassword(plainPass);
+            if (cloudAdminHash) {
+                if (h === cloudAdminHash) {
+                    loginFailCount = 0;
+                    return true;
+                }
+            } else if (plainPass === "1923") {
+                await window.cloudUpdateAdminPass(plainPass);
+                loginFailCount = 0;
+                return true;
+            }
+            loginFailCount++;
+            if (loginFailCount >= 5) {
+                lockUntil = Date.now() + 30000;
+                loginFailCount = 0;
+            }
+            return false;
+        };
 
         window.cloudUpdateAdminPass = async function(newPlainPass) {
             const newHash = await hashPassword(newPlainPass);
@@ -1627,88 +1648,101 @@
     <script>
         const lessons = [
             {
-                code: "MODÜL 01: ATATÜRK",
+                code: "MODÜL 01: ATATÜRK İLE İLGİLİ BİLGİLER",
                 tag: "DERS 01 // TARİHİ VİZYON",
                 title: "ATATÜRK VE MİLLİ DENİZCİLİK ÜLKÜSÜ",
                 heading1: "Denizcilik Bir Büyük Milli Ülküdür",
                 text1: "Mustafa Kemal Atatürk, Cumhuriyet'in ilanından itibaren denizciliği Türk'ün büyük milli ülküsü olarak belirlemiş ve deniz gücünün milli bağımsızlığın ayrılmaz bir parçası olduğunu vurgulamıştır.",
                 quote: "\"Denizciliği Türk'ün büyük milli ülküsü olarak düşünmeli ve onu az zamanda başarmalıyız.\" — Gazi Mustafa Kemal Atatürk",
-                heading2: "Kabotaj Kanunu ve Bağımsızlık (1 Temmuz 1926)",
+                heading2: "Hamidiye Seyahati ve Kabotaj Kanunu",
                 bullets: [
-                    "Türk denizlerinde ticaret hakkının tamamen Türk bayrağına geçmesi",
-                    "Limanların ve deniz ticaret filolarının millileştirilmesi",
-                    "Denizcilik Bayramı olarak her yıl kutlanmaya başlanması"
+                    "11-21 Eylül 1924 tarihlerinde Hamidiye Kruvazörü ile Karadeniz gezisine çıkarak donanmaya verdiği önemi göstermiştir.",
+                    "1 Temmuz 1926 Kabotaj Kanunu ile Türk denizlerinde ticaret hakkı tamamen Türk bayrağına geçmiştir.",
+                    "Deniz Harp Okulu'nun çağdaş fen ve yabancı dil eğitimiyle güçlendirilmesini emretmiştir."
                 ]
             },
             {
-                code: "MODÜL 02: DENİZ TARİHİ",
+                code: "MODÜL 02: AZİZ ŞEHİTLERİMİZ",
                 tag: "DERS 02 // ŞANLI ŞEHİTLERİMİZ",
-                title: "DENİZ ŞEHİTLERİMİZ VE ZAFERLER",
-                heading1: "Preveze Deniz Zaferi (28 Eylül 1538)",
-                text1: "Barbaros Hayreddin Paşa komutasındaki Osmanlı Donanması, Andrea Doria komutasındaki Haçlı Donanması'nı yenilgiye uğratarak Akdeniz'de Türk hakimiyetini kesinleştirmiştir.",
-                quote: "\"Denizlere hakim olan cihana hakim olur.\" — Barbaros Hayreddin Paşa",
+                title: "AZİZ DENİZ ŞEHİTLERİMİZ VE ZAFERLER",
+                heading1: "Mavi Vatan Uğruna Can Veren Kahramanlarımız",
+                text1: "Türk denizcilik tarihi, Preveze'den Çanakkale'ye, Dumlupınar'dan Kıbrıs Barış Harekatı'na kadar vatan savunmasında şehadete yürüyen kahraman denizcilerimizin destanlarıyla doludur.",
+                quote: "\"Vatan sağ olsun!\" — TCG Dumlupınar Denizaltısı Şehitlerimizin Son Sözü (4 Nisan 1953)",
                 heading2: "Unutulmaz Deniz Şehitlerimiz",
                 bullets: [
-                    "TCG Dumlupınar (4 Nisan 1953): Çanakkale Boğazı'nda 81 denizcimiz şehit düştü.",
-                    "TCG Kocatepe (21 Temmuz 1974): Kıbrıs Barış Harekatı'nda 54 kahraman denizcimiz şehadete yürüdü.",
-                    "TCG Refah Faciası (23 Haziran 1941): 168 denizcimiz Akdeniz sularında şehit oldu."
+                    "TCG Dumlupınar (4 Nisan 1953): Çanakkale Boğazı Nara Burnu açıklarında 81 denizcimiz şehit düştü.",
+                    "TCG Kocatepe (21 Temmuz 1974): Kıbrıs Barış Harekatı'nda Baf açıklarında 54 kahraman denizcimiz şehit oldu.",
+                    "TCG Atılay (14 Temmuz 1942) ve TCG Refah (23 Haziran 1941): Denizaltı ve açık deniz görevlerinde şehit düşen kahramanlarımız."
                 ]
             },
             {
-                code: "MODÜL 03: TEDE NOTLARI",
-                tag: "DERS 03 // TEMEL DENİZCİLİK",
-                title: "GEMİ YÖNLERİ VE DENİZCİLİK TERİMLERİ",
-                heading1: "Temel Gemi Yönleri",
+                code: "MODÜL 03: AKADEMİ İLE İLGİLİ BİLGİLER",
+                tag: "DERS 03 // DENİZ HARP OKULU",
+                title: "DENİZ HARP OKULU TARİHÇESİ VE YAPISI",
+                heading1: "1773'ten Günümüze Kesintisiz Bahriye Geleneği",
+                text1: "Temelleri 1773 yılında Cezayirli Gazi Hasan Paşa'nın gayretleriyle Tersane Hendesehanesi olarak atılan Deniz Harp Okulu, bugün Tuzla yerleşkesinde Türk Deniz Kuvvetleri'ne muvazzaf subay yetiştiren köklü bilim ve komuta yuvasıdır.",
+                quote: "\"Deniz Harp Okulu, Mavi Vatan'ın yarınlarını inşa eden lider deniz subaylarının ocağıdır.\"",
+                heading2: "Akademi Temel Esasları",
+                bullets: [
+                    "Kuruluş Yılı: 1773 (Mühendishane-i Bahr-i Hümâyun).",
+                    "Yerleşke: İstanbul Tuzla (Tarihi Heybeliada binası Deniz Lisesi / yerleşkesi olarak bahriye mirasını taşır).",
+                    "Eğitim Düzeni: Mühendislik lisans eğitimi, açık deniz eğitim seyirleri, askeri liderlik ve denizcilik kültürü."
+                ]
+            },
+            {
+                code: "MODÜL 04: TEDE NOTLARI",
+                tag: "DERS 04 // TEMEL DENİZCİLİK",
+                title: "GEMİ YÖNLERİ VE TEMEL DENİZCİLİK NOTLARI",
+                heading1: "Temel Gemi Yönleri ve Ölçüler",
                 text1: "Gemide yön tarifleri kara terimleriyle değil, geminin kendi eksenine göre belirlenen denizcilik terminolojisiyle ifade edilir.",
                 quote: "\"Pruvanız neta, rüzgarınız kolayına olsun.\"",
                 heading2: "Bilinmesi Gereken Ana Terimler",
                 bullets: [
-                    "Pruva: Geminin ön (baş) tarafı ve baktığı yön.",
-                    "Pupa: Geminin arka (kıç) tarafı.",
-                    "Sancak: Geminin pruvasına bakıldığında sağ taraf (Yeşil ışık).",
-                    "İskele: Geminin pruvasına bakıldığında sol taraf (Kırmızı ışık)."
+                    "Pruva / Pupa: Geminin ön (baş) tarafı Pruva, arka (kıç) tarafı Pupa'dır.",
+                    "Sancak / İskele: Kıçtan başa bakıldığında sağ taraf Sancak (Yeşil fener), sol taraf İskele'dir (Kırmızı fener).",
+                    "1 Deniz Mili (NM): 1.852 metre; 1 Knot: Saatte 1 deniz mili sürat."
                 ]
             },
             {
-                code: "MODÜL 04: DONANMA",
-                tag: "DERS 04 // MİLLİ GEMİLER",
+                code: "MODÜL 05: BİLGİ KİTAPÇIĞI",
+                tag: "DERS 05 // HARBİYELİ REHBERİ",
+                title: "HARBİYELİ BİLGİ KİTAPÇIĞI VE DİSİPLİN ESASLARI",
+                heading1: "Askeri Nezaket, Nizam ve Gemi Usulleri",
+                text1: "Denizcilik geleneğinde disiplin, mutlak itaat, dakiklik, kılık-kıyafet tertibi ve ast-üst ilişkilerindeki saygı düzeni üzerine kuruludur.",
+                quote: "\"Disiplin olmadan hiçbir ordu ve donanma başarıya ulaşamaz.\"",
+                heading2: "Temel Kurallar ve Usuller",
+                bullets: [
+                    "Gemiye giriş ve çıkışlarda önce kıç gönderdeki Türk Sancağı selamlanır, ardından vardiya subayından müsaade istenir.",
+                    "Üst ve amirlere her zaman vakur, net ve askeri hitap kurallarına uygun konuşulur.",
+                    "Açık alanda başlık takılıyken sağ el ile nizami selam verilir; dolap ve yatak nizamı teftişe hazır tutulur."
+                ]
+            },
+            {
+                code: "MODÜL 06: DONANMADAKİ GEMİLER",
+                tag: "DERS 06 // PLATFORM ENVANTERİ",
                 title: "TÜRK DENİZ KUVVETLERİ PLATFORM ENVANTERİ",
-                heading1: "MİLGEM ve İstif Sınıfı Fırkateynler",
-                text1: "Türk mühendisleri tarafından tasarlanan MİLGEM projesi ile Ada Sınıfı korvetlerin ardından İstif Sınıfı fırkateynler envantere kazandırılmıştır.",
+                heading1: "Mavi Vatan'ın Çelik Kalkanı",
+                text1: "Türk Deniz Kuvvetleri; amfibi hücum gemisi, fırkateynler, korvetler, denizaltılar, hücumbotlar ve mayın avlama gemilerinden oluşan modern bir filoya sahiptir.",
                 quote: "\"Mavi Vatan'ın güvenliği yerli ve milli donanma gücüyle sağlanır.\"",
-                heading2: "Öne Çıkan Milli Platformlar",
+                heading2: "Öne Çıkan Platformlar",
                 bullets: [
                     "TCG Anadolu (L-400): Çok maksatlı amfibi hücum ve SİHA gemisi.",
-                    "TCG İstanbul (F-515): İstif Sınıfı ilk milli fırkateynimiz.",
-                    "TCG Heybeliada (F-511): MİLGEM projesinin ilk milli korveti."
+                    "İstif ve Ada Sınıfı: TCG İstanbul (F-515), TCG Heybeliada (F-511), TCG Büyükada (F-512), TCG Burgazada (F-513), TCG Kınalıada (F-514).",
+                    "Denizaltı Filosu: Reis, Gür, Preveze ve Ay sınıfı denizaltılar."
                 ]
             },
             {
-                code: "MODÜL 05: SAVUNMA",
-                tag: "DERS 05 // SİLAH SİSTEMLERİ",
-                title: "MİLLİ DENİZ SAVUNMA VE FÜZE SİSTEMLERİ",
-                heading1: "Suüstü ve Sualtı Vuruş Gücü",
-                text1: "Modern deniz harbinde gemilerimizin caydırıcılığını artıran milli güdümlü mermiler ve dikey atım sistemleri aktif görev yapmaktadır.",
+                code: "MODÜL 07: MİLLİ SAVUNMA ÜRÜNLERİ",
+                tag: "DERS 07 // YERLİ SİSTEMLER",
+                title: "MİLLİ DENİZ SAVUNMA VE SİLAH SİSTEMLERİ",
+                heading1: "Suüstü, Hava Savunma ve Sualtı Vuruş Gücü",
+                text1: "Türk savunma sanayii mühendisleri tarafından geliştirilen milli güdümlü mermiler, radarlar ve savaş yönetim sistemleri gemilerimize tam bağımsız harekat kabiliyeti kazandırmaktadır.",
                 quote: "\"Tam bağımsız savunma sanayii, güçlü donanmanın temelidir.\"",
                 heading2: "Kritik Milli Sistemler",
                 bullets: [
                     "ATMACA: 220+ km menzilli milli gemisavar seyir füzesi.",
-                    "MİDLAS: Milli Dikey Atım Lançer Sistemi.",
-                    "AKYA: Milli ağır sınıf güdümlü denizaltı torpidosu."
-                ]
-            },
-            {
-                code: "MODÜL 06: KURALLAR",
-                tag: "DERS 06 // ASKERİ NİZAM",
-                title: "ASKERİ DİSİPLİN, SELAM VE HİTAP KURALLARI",
-                heading1: "Askeri Nezaket ve Terbiye",
-                text1: "Denizcilik geleneğinde disiplin, mutlak itaat, dakiklik ve ast-üst ilişkilerindeki saygı düzeni üzerine kuruludur.",
-                quote: "\"Disiplin olmadan hiçbir ordu ve donanma başarıya ulaşamaz.\"",
-                heading2: "Temel Kurallar",
-                bullets: [
-                    "Üst ve amirlere her zaman vakur, net ve askeri hitap kurallarına uygun konuşulur.",
-                    "Açık alanda başlık takılıyken sağ el ile nizami selam verilir.",
-                    "Gemiye giriş ve çıkışlarda kıç gönderdeki Türk Bayrağı selamlanır."
+                    "GÖKDENİZ & MİDLAS: Yakın hava savunma sistemi ve Milli Dikey Atım Lançer Sistemi.",
+                    "AKYA & ADVENT: Milli ağır sınıf denizaltı torpidosu ve Ağ Destekli Veri Entegre Savaş Yönetim Sistemi."
                 ]
             }
         ];
@@ -1718,7 +1752,9 @@
             { q: "Kabotaj Kanunu hangi tarihte yürürlüğe girmiştir?", opts: ["A) 19 Mayıs 1919", "B) 29 Ekim 1923", "C) 1 Temmuz 1926", "D) 28 Eylül 1538"], ans: 2 },
             { q: "MİLGEM projesinin İstif Sınıfı ilk milli fırkateyni hangisidir?", opts: ["A) TCG Heybeliada", "B) TCG İstanbul", "C) TCG Anadolu", "D) TCG Kocatepe"], ans: 1 },
             { q: "220+ km menzile sahip milli gemisavar füzemiz hangisidir?", opts: ["A) AKYA", "B) SOM", "C) ATMACA", "D) HİSAR"], ans: 2 },
-            { q: "Preveze Deniz Zaferi hangi büyük Türk denizcisi komutasında kazanılmıştır?", opts: ["A) Barbaros Hayreddin Paşa", "B) Turgut Reis", "C) Piri Reis", "D) Çaka Bey"], ans: 0 }
+            { q: "Preveze Deniz Zaferi hangi büyük Türk denizcisi komutasında kazanılmıştır?", opts: ["A) Barbaros Hayreddin Paşa", "B) Turgut Reis", "C) Piri Reis", "D) Çaka Bey"], ans: 0 },
+            { q: "Deniz Harp Okulu'nun kuruluş yılı hangisidir?", opts: ["A) 1773", "B) 1826", "C) 1923", "D) 1538"], ans: 0 },
+            { q: "Gemiye çıkarken ilk olarak nereye selam verilir?", opts: ["A) Köprüüstüne", "B) Kıç gönderdeki Türk Sancağına", "C) Baş üstüne", "D) Vardiya çavuşuna"], ans: 1 }
         ];
 
         let allQuizQuestions = [...baseQuizQuestions];
@@ -1727,7 +1763,7 @@
         window.syncQuestionPool = function(cloudList) {
             allQuizQuestions = [...baseQuizQuestions, ...cloudList];
             const info = document.getElementById('exam-pool-info');
-            if (info) info.innerText = `SİMÜLASYON // HAVUZ: ${allQuizQuestions.length} SORU`;
+            if (info) info.innerText = `HAVUZ: ${allQuizQuestions.length} SORU`;
             updateProgressUI();
         };
 
@@ -2052,11 +2088,12 @@
 
         function updateProgressUI() {
             const count = completedModules.length;
-            const pct = Math.round((count / lessons.length) * 100);
+            const totalMods = lessons.length;
+            const pct = Math.round((count / totalMods) * 100);
             document.getElementById('prog-pct').innerText = pct + '%';
             document.getElementById('prog-bar').style.width = pct + '%';
-            document.getElementById('prog-text').innerText = `${count} / ${lessons.length} MODÜL TAMAMLANDI`;
-            document.getElementById('st-mods').innerText = `${count} / ${lessons.length} MODÜL (${pct}%)`;
+            document.getElementById('prog-text').innerText = `${count} / ${totalMods} MODÜL TAMAMLANDI`;
+            document.getElementById('st-mods').innerText = `${count} / ${totalMods} MODÜL (${pct}%)`;
             document.getElementById('st-score').innerText = `${bestScore} PUAN`;
             document.getElementById('st-exams').innerText = examCount;
         }
@@ -2086,7 +2123,7 @@
                         <div class="rank-badge ${idx < 3 ? 'top-rank' : ''}">${idx + 1}</div>
                         <div>
                             <div style="font-size:13px; font-weight:800;">${c.name.toUpperCase()}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/6 Modül</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/${lessons.length} Modül</div>
                         </div>
                     </div>
                     <div style="font-family:'Anton',sans-serif; font-size:18px; color:var(--gold);">${c.bestScore || 0} PUAN</div>
@@ -2102,10 +2139,9 @@
             qIdx = 0;
             qScore = 0;
             secondsLeft = 600;
-            // Havuzdan en fazla 10 soruyu karıştırıp seç
             activeSessionQuestions = [...allQuizQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
             clearInterval(timerInt);
-            openScreen('screen-quiz', 'TAKTİK BİLGİ SINAVI', 'forward');
+            openScreen('screen-quiz', 'DİNAMİK DENEME SINAVI', 'forward');
             renderQuestion();
             timerInt = setInterval(() => {
                 secondsLeft--;
@@ -2247,7 +2283,7 @@
                     <div class="cadet-row">
                         <div>
                             <div style="font-size:13px; font-weight:800;">${idx + 1}. ${c.name}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/6 Modül • ${c.bestScore || 0} Puan</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${c.user} • ${c.completedCount || 0}/${lessons.length} Modül • ${c.bestScore || 0} Puan</div>
                         </div>
                         <button class="btn-mini-red" onclick="deleteCadet('${c.user}')">SİL</button>
                     </div>
@@ -2265,7 +2301,7 @@
             if (!box) return;
 
             box.innerHTML = qList.length === 0
-                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel soru yok (5 temel soru aktif).</p></div>'
+                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel soru yok (7 temel soru aktif).</p></div>'
                 : qList.map((item, i) => `
                     <div class="cadet-row">
                         <div>
