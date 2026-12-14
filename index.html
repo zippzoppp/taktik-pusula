@@ -58,7 +58,7 @@
             -webkit-touch-callout: none;
             -webkit-user-select: none;
             user-select: none;
-            touch-action: manipulation;
+            touch-action: pan-y;
         }
 
         input, textarea, select {
@@ -72,7 +72,7 @@
             background-color: var(--bg-primary);
             color: var(--text-primary);
             transition: background-color 0.25s, color 0.25s;
-            overflow-x: hidden;
+            overflow-x: clip;
             overscroll-behavior-y: none;
         }
 
