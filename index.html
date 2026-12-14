@@ -203,11 +203,17 @@
             background-color: var(--bg-secondary);
             border: 1.5px solid var(--border-subtle);
             color: var(--text-primary);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             outline: none;
             border-radius: 0;
             transition: border-color 0.2s;
+        }
+
+        textarea.form-input {
+            min-height: 82px;
+            resize: vertical;
+            line-height: 1.45;
         }
 
         .form-input:focus { border-color: var(--border-strong); }
@@ -547,21 +553,10 @@
             border-color: var(--gold);
         }
 
-        .mod-card.exam-card .mod-num {
-            color: var(--gold);
-        }
-
-        .mod-card.exam-card .mod-title {
-            color: #FFFFFF;
-        }
-
-        .mod-card.exam-card .mod-sub {
-            color: #C9A24B;
-        }
-
-        .mod-card.exam-card .mod-icon-wrap {
-            color: #C9A24B;
-        }
+        .mod-card.exam-card .mod-num { color: var(--gold); }
+        .mod-card.exam-card .mod-title { color: #FFFFFF; }
+        .mod-card.exam-card .mod-sub { color: #C9A24B; }
+        .mod-card.exam-card .mod-icon-wrap { color: #C9A24B; }
 
         .mod-left { display: flex; flex-direction: column; }
 
@@ -605,7 +600,7 @@
             transform: scale(1.06);
         }
 
-        /* ================= DERS OKUMA EKRANI ================= */
+        /* ================= DERS OKUMA EKRANI & AKORDEON KART YAPISI ================= */
         .lesson-hero {
             background-color: #0F1E36;
             color: #FFFFFF;
@@ -654,14 +649,14 @@
             font-size: 13px;
             line-height: 1.65;
             color: var(--text-secondary);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .quote-box {
             background-color: var(--bg-primary);
             border-left: 3px solid var(--gold);
             padding: 12px 14px;
-            margin: 12px 0;
+            margin: 10px 0 14px 0;
             font-size: 12.5px;
             font-weight: 600;
             font-style: italic;
@@ -669,7 +664,106 @@
             color: var(--text-primary);
         }
 
-        .bullet-list { list-style: none; margin-top: 8px; }
+        /* AKORDEON KARTLAR */
+        .acc-card {
+            background-color: var(--bg-secondary);
+            border: 1.5px solid var(--border-subtle);
+            margin-bottom: 10px;
+            transition: border-color 0.2s;
+        }
+
+        .acc-card.open {
+            border-color: var(--border-strong);
+        }
+
+        .acc-header {
+            padding: 14px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .acc-badge {
+            display: inline-block;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .acc-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy-deep);
+            line-height: 1.3;
+        }
+
+        .acc-arrow {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--steel-blue);
+            transition: transform 0.22s ease;
+            flex-shrink: 0;
+        }
+
+        .acc-card.open .acc-arrow {
+            transform: rotate(180deg);
+            color: var(--gold);
+        }
+
+        .acc-body {
+            display: none;
+            padding: 0 15px 15px 15px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .acc-card.open .acc-body {
+            display: block;
+            padding-top: 12px;
+        }
+
+        .acc-body p {
+            font-size: 13px;
+            line-height: 1.65;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        /* TEKNİK ÖZELLİK TABLOSU (GEMİLER, SİLAHLAR, TEDE) */
+        .tech-table {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            margin: 10px 0;
+        }
+
+        .tech-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 11px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 12px;
+            gap: 8px;
+        }
+
+        .tech-row:last-child { border-bottom: none; }
+
+        .tech-key {
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .tech-val {
+            font-weight: 800;
+            color: var(--navy-deep);
+            text-align: right;
+        }
+
+        .bullet-list { list-style: none; margin-top: 6px; }
 
         .bullet-list li {
             font-size: 12.5px;
@@ -872,7 +966,7 @@
 
         .admin-sub-tabs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             border: 1.5px solid var(--border-strong);
             margin-bottom: 16px;
         }
@@ -882,10 +976,10 @@
             border: none;
             border-right: 1px solid var(--border-subtle);
             color: var(--text-secondary);
-            padding: 10px 4px;
-            font-size: 10px;
+            padding: 10px 3px;
+            font-size: 9.5px;
             font-weight: 800;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.4px;
             cursor: pointer;
         }
 
@@ -1235,9 +1329,10 @@
             </div>
 
             <div class="admin-sub-tabs">
-                <button class="admin-sub-tab active" id="admtab-cadets" onclick="switchAdminTab('cadets')">ÖĞRENCİ & DUYURU</button>
-                <button class="admin-sub-tab" id="admtab-questions" onclick="switchAdminTab('questions')">SORU HAVUZU</button>
-                <button class="admin-sub-tab" id="admtab-messages" onclick="switchAdminTab('messages')">BİLDİRİM & ŞİFRE</button>
+                <button class="admin-sub-tab active" id="admtab-cadets" onclick="switchAdminTab('cadets')">ÖĞRENCİ</button>
+                <button class="admin-sub-tab" id="admtab-lessons" onclick="switchAdminTab('lessons')">DERS İÇERİĞİ</button>
+                <button class="admin-sub-tab" id="admtab-questions" onclick="switchAdminTab('questions')">SORULAR</button>
+                <button class="admin-sub-tab" id="admtab-messages" onclick="switchAdminTab('messages')">SİSTEM</button>
             </div>
 
             <!-- YÖNETİCİ SEKME 1: ÖĞRENCİ ONAYLARI & DUYURU -->
@@ -1256,7 +1351,50 @@
                 <div id="adm-approved-list" style="margin-bottom:18px;"></div>
             </div>
 
-            <!-- YÖNETİCİ SEKME 2: CANLI SORU EKLEME & SİLME -->
+            <!-- YÖNETİCİ SEKME 2: CANLI MODÜL KARTI EKLEME (APK GÜNCELLEMEDEN) -->
+            <div id="admin-sec-lessons" style="display:none;">
+                <div class="section-heading">MODÜLE YENİ BİLGİ KARTI EKLE (CANLI)</div>
+                <div class="content-box">
+                    <div class="form-group">
+                        <label class="form-label">Hedef Modül Seçin</label>
+                        <select id="new-card-mod" class="form-input">
+                            <option value="0">01 — Atatürk ile İlgili Bilgiler</option>
+                            <option value="1">02 — Aziz Şehitlerimiz</option>
+                            <option value="2">03 — Akademi ile İlgili Bilgiler</option>
+                            <option value="3">04 — TEDE Notları</option>
+                            <option value="4">05 — Bilgi Kitapçığı</option>
+                            <option value="5">06 — Donanmadaki Gemiler</option>
+                            <option value="6">07 — Milli Savunma Ürünleri</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Üst Kategori Etiketi</label>
+                        <input type="text" id="new-card-badge" class="form-input" placeholder="Örn: FIRKATEYN SINIFI veya TARİHİ OLAY">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alt Başlık (Kart Başlığı)</label>
+                        <input type="text" id="new-card-title" class="form-input" placeholder="Örn: TCG İSTANBUL (F-515)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Açıklama Metni</label>
+                        <textarea id="new-card-text" class="form-input" placeholder="Detaylı bilgi metnini buraya yazın..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teknik Özellikler (İsteğe Bağlı — Satır Başına "Başlık: Değer")</label>
+                        <textarea id="new-card-specs" class="form-input" placeholder="Örn:&#10;Boy: 113.2 metre&#10;Deplasman: 3.100 ton&#10;Hız: 29+ knot"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Maddeler (İsteğe Bağlı — Her Satıra Bir Madde)</label>
+                        <textarea id="new-card-bullets" class="form-input" placeholder="Örn:&#10;MİDLAS dikey atım sistemi entegrelidir.&#10;ATMACA gemisavar füzesi taşır."></textarea>
+                    </div>
+                    <button class="btn-gold" onclick="addCloudLessonCard()">KARTI MODÜLE CANLI EKLE</button>
+                </div>
+
+                <div class="section-heading">EKLENEN CANLI MODÜL KARTLARI (<span id="cloud-cards-count">0</span>)</div>
+                <div id="adm-cards-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 3: CANLI SORU EKLEME & SİLME -->
             <div id="admin-sec-questions" style="display:none;">
                 <div class="section-heading">YENİ SINAV SORUSU EKLE (CANLI)</div>
                 <div class="content-box">
@@ -1296,7 +1434,7 @@
                 <div id="adm-questions-list" style="margin-bottom:18px;"></div>
             </div>
 
-            <!-- YÖNETİCİ SEKME 3: ÖĞRENCİ BİLDİRİMLERİ & YÖNETİCİ ŞİFRESİ -->
+            <!-- YÖNETİCİ SEKME 4: ÖĞRENCİ BİLDİRİMLERİ & YÖNETİCİ ŞİFRESİ -->
             <div id="admin-sec-messages" style="display:none;">
                 <div class="section-heading">GELEN ÖĞRENCİ BİLDİRİM & SORU ÖNERİLERİ</div>
                 <div id="adm-feedback-list" style="margin-bottom:20px;"></div>
@@ -1385,7 +1523,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // SHA-256 ŞİFRELEME
         async function hashPassword(plain) {
             const encoder = new TextEncoder();
             const data = encoder.encode("TP_MKSN_SALT_" + plain);
@@ -1397,6 +1534,7 @@
         let cloudCadets = [];
         let cloudQuestions = [];
         let cloudFeedbacks = [];
+        let cloudLessonCards = [];
         let loginFailCount = 0;
         let lockUntil = 0;
 
@@ -1452,7 +1590,17 @@
             if (window.renderAdminQuestions) window.renderAdminQuestions();
         });
 
-        // 5. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ
+        // 5. CANLI MODÜL KARTLARI DİNLEYİCİSİ
+        onSnapshot(collection(db, "lesson_cards"), (snapshot) => {
+            cloudLessonCards = [];
+            snapshot.forEach((docSnap) => {
+                cloudLessonCards.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            cloudLessonCards.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            if (window.renderAdminLessonCards) window.renderAdminLessonCards();
+        });
+
+        // 6. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ
         onSnapshot(collection(db, "feedbacks"), (snapshot) => {
             cloudFeedbacks = [];
             snapshot.forEach((docSnap) => {
@@ -1541,7 +1689,6 @@
             }
         };
 
-        // BENİ HATIRLA SESSİZ DOĞRULAMA
         window.cloudVerifySavedSession = async function(user) {
             try {
                 const snap = await getDoc(doc(db, "cadets", user));
@@ -1552,7 +1699,6 @@
             return null;
         };
 
-        // ÖĞRENCİ SKOR & İLERLEME SENKRONİZASYONU
         window.cloudSyncStudentStats = async function(user, score, modCount) {
             if (!user) return;
             try {
@@ -1564,7 +1710,7 @@
             } catch (e) {}
         };
 
-        // YÖNETİCİ ŞİFRE DOĞRULAMA (TAMAMEN SHA-256)
+        // YÖNETİCİ ŞİFRE DOĞRULAMA
         window.verifyAdminPass = async function(plainPass) {
             if (Date.now() < lockUntil) return false;
             const h = await hashPassword(plainPass);
@@ -1595,10 +1741,10 @@
             cloudAdminHash = newHash;
         };
 
-        // YÖNETİCİ & SORU & GERİ BİLDİRİM İŞLEMLERİ
         window.getCloudCadets = () => cloudCadets;
         window.getCloudQuestions = () => cloudQuestions;
         window.getCloudFeedbacks = () => cloudFeedbacks;
+        window.getCloudLessonCards = () => cloudLessonCards;
 
         window.cloudApproveCadet = async function(user) {
             await updateDoc(doc(db, "cadets", user), { status: "approved" });
@@ -1614,6 +1760,17 @@
 
         window.cloudClearNotice = async function() {
             await deleteDoc(doc(db, "system", "notice"));
+        };
+
+        window.cloudAddLessonCard = async function(cardObj) {
+            await addDoc(collection(db, "lesson_cards"), {
+                ...cardObj,
+                createdAt: Date.now()
+            });
+        };
+
+        window.cloudDeleteLessonCard = async function(id) {
+            await deleteDoc(doc(db, "lesson_cards", id));
         };
 
         window.cloudAddQuestion = async function(qObj) {
@@ -1644,105 +1801,201 @@
         };
     </script>
 
-    <!-- ================= UYGULAMA MANTIĞI & İÇERİKLER ================= -->
+    <!-- ================= UYGULAMA MANTIĞI & KARTLI MODÜL MİMARİSİ ================= -->
     <script>
         const lessons = [
             {
                 code: "MODÜL 01: ATATÜRK İLE İLGİLİ BİLGİLER",
                 tag: "DERS 01 // TARİHİ VİZYON",
                 title: "ATATÜRK VE MİLLİ DENİZCİLİK ÜLKÜSÜ",
-                heading1: "Denizcilik Bir Büyük Milli Ülküdür",
-                text1: "Mustafa Kemal Atatürk, Cumhuriyet'in ilanından itibaren denizciliği Türk'ün büyük milli ülküsü olarak belirlemiş ve deniz gücünün milli bağımsızlığın ayrılmaz bir parçası olduğunu vurgulamıştır.",
                 quote: "\"Denizciliği Türk'ün büyük milli ülküsü olarak düşünmeli ve onu az zamanda başarmalıyız.\" — Gazi Mustafa Kemal Atatürk",
-                heading2: "Hamidiye Seyahati ve Kabotaj Kanunu",
-                bullets: [
-                    "11-21 Eylül 1924 tarihlerinde Hamidiye Kruvazörü ile Karadeniz gezisine çıkarak donanmaya verdiği önemi göstermiştir.",
-                    "1 Temmuz 1926 Kabotaj Kanunu ile Türk denizlerinde ticaret hakkı tamamen Türk bayrağına geçmiştir.",
-                    "Deniz Harp Okulu'nun çağdaş fen ve yabancı dil eğitimiyle güçlendirilmesini emretmiştir."
+                sections: [
+                    {
+                        badge: "MİLLİ DENİZCİLİK VİZYONU",
+                        title: "Deniz Gücünün Stratejik Önemi",
+                        text: "Mustafa Kemal Atatürk, Cumhuriyet'in ilanından itibaren denizciliği Türk'ün büyük milli ülküsü olarak belirlemiş ve üç tarafı denizlerle çevrili vatanımızın güvenliğinin güçlü bir donanmaya dayandığını vurgulamıştır.",
+                        bullets: [
+                            "11-21 Eylül 1924 tarihlerinde Hamidiye Kruvazörü ile Karadeniz seyahatine çıkarak bahriyeye verdiği önemi göstermiştir.",
+                            "Deniz Harp Okulu'nun çağdaş fen, mühendislik ve yabancı dil eğitimiyle güçlendirilmesini emretmiştir."
+                        ]
+                    },
+                    {
+                        badge: "1 TEMMUZ 1926",
+                        title: "Kabotaj Kanunu ve Deniz Bağımsızlığı",
+                        text: "Kabotaj Kanunu ile Türk karasularında yolcu ve yük taşıma, liman işletme ve deniz ticareti yapma hakkı tamamen Türk bayrağına ve Türk vatandaşlarına devredilmiştir.",
+                        specs: [
+                            { k: "Kabul Tarihi", v: "19 Nisan 1926" },
+                            { k: "Yürürlük Tarihi", v: "1 Temmuz 1926" },
+                            { k: "Milli Bayram", v: "Denizcilik ve Kabotaj Bayramı" }
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 02: AZİZ ŞEHİTLERİMİZ",
                 tag: "DERS 02 // ŞANLI ŞEHİTLERİMİZ",
                 title: "AZİZ DENİZ ŞEHİTLERİMİZ VE ZAFERLER",
-                heading1: "Mavi Vatan Uğruna Can Veren Kahramanlarımız",
-                text1: "Türk denizcilik tarihi, Preveze'den Çanakkale'ye, Dumlupınar'dan Kıbrıs Barış Harekatı'na kadar vatan savunmasında şehadete yürüyen kahraman denizcilerimizin destanlarıyla doludur.",
                 quote: "\"Vatan sağ olsun!\" — TCG Dumlupınar Denizaltısı Şehitlerimizin Son Sözü (4 Nisan 1953)",
-                heading2: "Unutulmaz Deniz Şehitlerimiz",
-                bullets: [
-                    "TCG Dumlupınar (4 Nisan 1953): Çanakkale Boğazı Nara Burnu açıklarında 81 denizcimiz şehit düştü.",
-                    "TCG Kocatepe (21 Temmuz 1974): Kıbrıs Barış Harekatı'nda Baf açıklarında 54 kahraman denizcimiz şehit oldu.",
-                    "TCG Atılay (14 Temmuz 1942) ve TCG Refah (23 Haziran 1941): Denizaltı ve açık deniz görevlerinde şehit düşen kahramanlarımız."
+                sections: [
+                    {
+                        badge: "4 NİSAN 1953 // ÇANAKKALE",
+                        title: "TCG Dumlupınar Denizaltı Şehitleri",
+                        text: "NATO tatbikatından dönerken Çanakkale Boğazı Nara Burnu açıklarında İsveç bandıralı Naboland şilebiyle çarpışarak batan TCG Dumlupınar'da 81 kahraman denizcimiz şehadete yürümüştür.",
+                        specs: [
+                            { k: "Tarih", v: "4 Nisan 1953" },
+                            { k: "Bölge", v: "Çanakkale Boğazı / Nara Burnu" },
+                            { k: "Şehit Sayısı", v: "81 Kahraman Denizcimiz" }
+                        ]
+                    },
+                    {
+                        badge: "21 TEMMUZ 1974 // KIBRIS",
+                        title: "TCG Kocatepe (D-354) Şehitleri",
+                        text: "Kıbrıs Barış Harekatı sırasında Baf açıklarında üstün bir feragatle görev icra ederken 54 kahraman denizcimiz şehit düşmüştür.",
+                        bullets: [
+                            "TCG Atılay (14 Temmuz 1942): Çanakkale açıklarında mayına çarparak batan denizaltımızda 39 şehit.",
+                            "TCG Refah (23 Haziran 1941): Akdeniz sularında 168 denizcimiz şehit olmuştur."
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 03: AKADEMİ İLE İLGİLİ BİLGİLER",
                 tag: "DERS 03 // DENİZ HARP OKULU",
                 title: "DENİZ HARP OKULU TARİHÇESİ VE YAPISI",
-                heading1: "1773'ten Günümüze Kesintisiz Bahriye Geleneği",
-                text1: "Temelleri 1773 yılında Cezayirli Gazi Hasan Paşa'nın gayretleriyle Tersane Hendesehanesi olarak atılan Deniz Harp Okulu, bugün Tuzla yerleşkesinde Türk Deniz Kuvvetleri'ne muvazzaf subay yetiştiren köklü bilim ve komuta yuvasıdır.",
                 quote: "\"Deniz Harp Okulu, Mavi Vatan'ın yarınlarını inşa eden lider deniz subaylarının ocağıdır.\"",
-                heading2: "Akademi Temel Esasları",
-                bullets: [
-                    "Kuruluş Yılı: 1773 (Mühendishane-i Bahr-i Hümâyun).",
-                    "Yerleşke: İstanbul Tuzla (Tarihi Heybeliada binası Deniz Lisesi / yerleşkesi olarak bahriye mirasını taşır).",
-                    "Eğitim Düzeni: Mühendislik lisans eğitimi, açık deniz eğitim seyirleri, askeri liderlik ve denizcilik kültürü."
+                sections: [
+                    {
+                        badge: "1773'TEN GÜNÜMÜZE",
+                        title: "Kuruluş ve Tarihsel Gelişim",
+                        text: "Temelleri 1773 yılında Cezayirli Gazi Hasan Paşa'nın gayretleriyle Tersane Hendesehanesi olarak atılan Deniz Harp Okulu, Türk Deniz Kuvvetleri'ne muvazzaf subay yetiştiren köklü bilim ve komuta yuvasıdır.",
+                        specs: [
+                            { k: "Kuruluş Yılı", v: "1773 (Mühendishane-i Bahr-i Hümâyun)" },
+                            { k: "Yerleşke", v: "Tuzla / İstanbul (Tarihi Heybeliada Mirası)" },
+                            { k: "Mezuniyet Rütbesi", v: "Teğmen (Lisans Diploması)" }
+                        ]
+                    },
+                    {
+                        badge: "EĞİTİM VE ÖĞRETİM",
+                        title: "Akademik ve Askeri Eğitim Düzeni",
+                        text: "Harbiyeliler mühendislik lisans eğitiminin yanında uygulamalı denizcilik, açık deniz eğitim seyirleri ve askeri liderlik eğitimleri alırlar.",
+                        bullets: [
+                            "İntibak Eğitimi: Askeri temel disiplin, yanaşık düzen ve denizcilik kültürüne geçiş.",
+                            "Açık Deniz Eğitim Seyri: Eğitim gemileriyle liman ziyaretleri ve vardiya subaylığı pratiği."
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 04: TEDE NOTLARI",
                 tag: "DERS 04 // TEMEL DENİZCİLİK",
                 title: "GEMİ YÖNLERİ VE TEMEL DENİZCİLİK NOTLARI",
-                heading1: "Temel Gemi Yönleri ve Ölçüler",
-                text1: "Gemide yön tarifleri kara terimleriyle değil, geminin kendi eksenine göre belirlenen denizcilik terminolojisiyle ifade edilir.",
                 quote: "\"Pruvanız neta, rüzgarınız kolayına olsun.\"",
-                heading2: "Bilinmesi Gereken Ana Terimler",
-                bullets: [
-                    "Pruva / Pupa: Geminin ön (baş) tarafı Pruva, arka (kıç) tarafı Pupa'dır.",
-                    "Sancak / İskele: Kıçtan başa bakıldığında sağ taraf Sancak (Yeşil fener), sol taraf İskele'dir (Kırmızı fener).",
-                    "1 Deniz Mili (NM): 1.852 metre; 1 Knot: Saatte 1 deniz mili sürat."
+                sections: [
+                    {
+                        badge: "GEMİ EKSENİ VE YÖNLER",
+                        title: "Temel Gemi Yönleri ve Seyir Fenerleri",
+                        text: "Gemide yön tarifleri kara terimleriyle değil, geminin kendi eksenine göre belirlenen denizcilik terminolojisiyle ifade edilir.",
+                        specs: [
+                            { k: "Pruva", v: "Geminin ön (baş) tarafı ve baktığı yön" },
+                            { k: "Pupa", v: "Geminin arka (kıç) tarafı" },
+                            { k: "Sancak", v: "Kıçtan başa bakışta sağ taraf (Yeşil Fener)" },
+                            { k: "İskele", v: "Kıçtan başa bakışta sol taraf (Kırmızı Fener)" }
+                        ]
+                    },
+                    {
+                        badge: "DENİZCİLİK ÖLÇÜ BİRİMLERİ",
+                        title: "Mesafe, Sürat ve Derinlik Birimleri",
+                        text: "Seyir ve hidrografi hesaplamalarında uluslararası denizcilik birimleri kullanılır.",
+                        specs: [
+                            { k: "1 Deniz Mili (NM)", v: "1.852 Metre (10 Gomina)" },
+                            { k: "1 Gomina", v: "185.2 Metre (1/10 Deniz Mili)" },
+                            { k: "1 Knot", v: "Saatte 1 Deniz Mili Sürat" },
+                            { k: "1 Kulaç (Fathom)", v: "1.83 Metre (6 Feet)" }
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 05: BİLGİ KİTAPÇIĞI",
                 tag: "DERS 05 // HARBİYELİ REHBERİ",
                 title: "HARBİYELİ BİLGİ KİTAPÇIĞI VE DİSİPLİN ESASLARI",
-                heading1: "Askeri Nezaket, Nizam ve Gemi Usulleri",
-                text1: "Denizcilik geleneğinde disiplin, mutlak itaat, dakiklik, kılık-kıyafet tertibi ve ast-üst ilişkilerindeki saygı düzeni üzerine kuruludur.",
                 quote: "\"Disiplin olmadan hiçbir ordu ve donanma başarıya ulaşamaz.\"",
-                heading2: "Temel Kurallar ve Usuller",
-                bullets: [
-                    "Gemiye giriş ve çıkışlarda önce kıç gönderdeki Türk Sancağı selamlanır, ardından vardiya subayından müsaade istenir.",
-                    "Üst ve amirlere her zaman vakur, net ve askeri hitap kurallarına uygun konuşulur.",
-                    "Açık alanda başlık takılıyken sağ el ile nizami selam verilir; dolap ve yatak nizamı teftişe hazır tutulur."
+                sections: [
+                    {
+                        badge: "ASKERİ NEZAKET VE USUL",
+                        title: "Selamlama ve Gemiye Giriş-Çıkış Usulü",
+                        text: "Bahriye geleneğinde disiplin, mutlak itaat, dakiklik ve ast-üst ilişkilerindeki saygı düzeni üzerine kuruludur.",
+                        bullets: [
+                            "Gemiye giriş ve çıkışlarda önce kıç gönderdeki Türk Sancağı selamlanır, ardından vardiya subayından müsaade istenir.",
+                            "Açık alanda başlık takılıyken sağ el ile nizami selam verilir.",
+                            "Üst ve amirlere her zaman vakur, net ve askeri hitap kurallarına uygun konuşulur."
+                        ]
+                    },
+                    {
+                        badge: "GÜNLÜK NİZAM VE TEFTİŞ",
+                        title: "Kılık-Kıyafet ve Dolap/Yatak Düzeni",
+                        text: "Harbiyelinin dış görünüşü ve yaşam alanı her an teftişe hazır olacak şekilde tertipli tutulur.",
+                        bullets: [
+                            "Üniforma ütüsü, ayakkabı boyası ve tıraş nizamı eksiksiz kontrol edilir.",
+                            "Dolap içi istifleme ve yatak gerginliği standart talimatlara göre düzenlenir."
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 06: DONANMADAKİ GEMİLER",
                 tag: "DERS 06 // PLATFORM ENVANTERİ",
                 title: "TÜRK DENİZ KUVVETLERİ PLATFORM ENVANTERİ",
-                heading1: "Mavi Vatan'ın Çelik Kalkanı",
-                text1: "Türk Deniz Kuvvetleri; amfibi hücum gemisi, fırkateynler, korvetler, denizaltılar, hücumbotlar ve mayın avlama gemilerinden oluşan modern bir filoya sahiptir.",
                 quote: "\"Mavi Vatan'ın güvenliği yerli ve milli donanma gücüyle sağlanır.\"",
-                heading2: "Öne Çıkan Platformlar",
-                bullets: [
-                    "TCG Anadolu (L-400): Çok maksatlı amfibi hücum ve SİHA gemisi.",
-                    "İstif ve Ada Sınıfı: TCG İstanbul (F-515), TCG Heybeliada (F-511), TCG Büyükada (F-512), TCG Burgazada (F-513), TCG Kınalıada (F-514).",
-                    "Denizaltı Filosu: Reis, Gür, Preveze ve Ay sınıfı denizaltılar."
+                sections: [
+                    {
+                        badge: "AMFİBİ HÜCUM GEMİSİ",
+                        title: "TCG Anadolu (L-400)",
+                        text: "Türk Deniz Kuvvetleri'nin en büyük tonajlı savaş gemisi olup amfibi harekat ve hava aracı/SİHA konuşlandırma kabiliyetine sahiptir.",
+                        specs: [
+                            { k: "Boy / Genişlik", v: "231 Metre / 32 Metre" },
+                            { k: "Tam Yüklü Deplasman", v: "~27.436 Ton" },
+                            { k: "Maksimum Sürat", v: "20.5+ Knot" }
+                        ]
+                    },
+                    {
+                        badge: "MİLLİ FIRKATEYN VE KORVETLER",
+                        title: "İstif ve Ada Sınıfı Platformlar",
+                        text: "MİLGEM projesi kapsamında yerli tasarım ve yüksek yerlilik oranıyla inşa edilen suüstü muharip gemilerimizdir.",
+                        specs: [
+                            { k: "İstif Sınıfı (Fırkateyn)", v: "TCG İstanbul (F-515)" },
+                            { k: "Ada Sınıfı (Korvet)", v: "Heybeliada, Büyükada, Burgazada, Kınalıada" },
+                            { k: "Denizaltı Filosu", v: "Reis, Gür, Preveze ve Ay Sınıfları" }
+                        ]
+                    }
                 ]
             },
             {
                 code: "MODÜL 07: MİLLİ SAVUNMA ÜRÜNLERİ",
                 tag: "DERS 07 // YERLİ SİSTEMLER",
                 title: "MİLLİ DENİZ SAVUNMA VE SİLAH SİSTEMLERİ",
-                heading1: "Suüstü, Hava Savunma ve Sualtı Vuruş Gücü",
-                text1: "Türk savunma sanayii mühendisleri tarafından geliştirilen milli güdümlü mermiler, radarlar ve savaş yönetim sistemleri gemilerimize tam bağımsız harekat kabiliyeti kazandırmaktadır.",
                 quote: "\"Tam bağımsız savunma sanayii, güçlü donanmanın temelidir.\"",
-                heading2: "Kritik Milli Sistemler",
-                bullets: [
-                    "ATMACA: 220+ km menzilli milli gemisavar seyir füzesi.",
-                    "GÖKDENİZ & MİDLAS: Yakın hava savunma sistemi ve Milli Dikey Atım Lançer Sistemi.",
-                    "AKYA & ADVENT: Milli ağır sınıf denizaltı torpidosu ve Ağ Destekli Veri Entegre Savaş Yönetim Sistemi."
+                sections: [
+                    {
+                        badge: "GEMİSAVAR SEYİR FÜZESİ",
+                        title: "ATMACA Güdümlü Mermisi",
+                        text: "Roketsan tarafından geliştirilen, her türlü hava şartında görev yapabilen, yüksek hassasiyetli milli gemisavar seyir füzesidir.",
+                        specs: [
+                            { k: "Menzil", v: "220+ Kilometre" },
+                            { k: "Arayıcı Başlık", v: "Aktif RF (Radyo Frekans)" },
+                            { k: "Özellik", v: "Su üstünden alçak uçuş (Sea Skimming)" }
+                        ]
+                    },
+                    {
+                        badge: "HAVA SAVUNMA, TORPİDO VE SAVAŞ YÖNETİM",
+                        title: "MİDLAS, GÖKDENİZ, AKYA ve ADVENT",
+                        text: "Gemilerimizin elektronik harp, hava savunma ve sualtı harbi kabiliyetini zirveye taşıyan yerli sistemler bütünüdür.",
+                        bullets: [
+                            "MİDLAS: Milli Dikey Atım Lançer Sistemi (HİSAR ve SİPER ailesi füzeler için).",
+                            "GÖKDENİZ: 35 mm parçacıklı mühimmat kullanan yakın hava savunma sistemi (CIWS).",
+                            "AKYA & ADVENT: 533 mm milli ağır sınıf torpido ve Ağ Destekli Veri Entegre Savaş Yönetim Sistemi."
+                        ]
+                    }
                 ]
             }
         ];
@@ -1754,7 +2007,8 @@
             { q: "220+ km menzile sahip milli gemisavar füzemiz hangisidir?", opts: ["A) AKYA", "B) SOM", "C) ATMACA", "D) HİSAR"], ans: 2 },
             { q: "Preveze Deniz Zaferi hangi büyük Türk denizcisi komutasında kazanılmıştır?", opts: ["A) Barbaros Hayreddin Paşa", "B) Turgut Reis", "C) Piri Reis", "D) Çaka Bey"], ans: 0 },
             { q: "Deniz Harp Okulu'nun kuruluş yılı hangisidir?", opts: ["A) 1773", "B) 1826", "C) 1923", "D) 1538"], ans: 0 },
-            { q: "Gemiye çıkarken ilk olarak nereye selam verilir?", opts: ["A) Köprüüstüne", "B) Kıç gönderdeki Türk Sancağına", "C) Baş üstüne", "D) Vardiya çavuşuna"], ans: 1 }
+            { q: "Gemiye çıkarken ilk olarak nereye selam verilir?", opts: ["A) Köprüüstüne", "B) Kıç gönderdeki Türk Sancağına", "C) Baş üstüne", "D) Vardiya çavuşuna"], ans: 1 },
+            { q: "1 Deniz Mili (NM) kaç metredir?", opts: ["A) 1.000 metre", "B) 1.500 metre", "C) 1.852 metre", "D) 2.000 metre"], ans: 2 }
         ];
 
         let allQuizQuestions = [...baseQuizQuestions];
@@ -1838,7 +2092,6 @@
         window.addEventListener('load', async () => {
             document.getElementById('haptic-btn').innerText = hapticsEnabled ? 'AÇIK' : 'KAPALI';
 
-            // BENİ HATIRLA KONTROLÜ
             const savedUser = JSON.parse(localStorage.getItem('tp_saved_session') || 'null');
             if (savedUser && savedUser.user) {
                 enterApp(savedUser, true);
@@ -1852,7 +2105,6 @@
 
             updateProgressUI();
 
-            // Arka planda buluttan hesap durumunu doğrula
             if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
                 const verified = await window.cloudVerifySavedSession(savedUser.user);
                 if (verified) {
@@ -2050,25 +2302,57 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // AKORDEON KART AÇ/KAPA
+        function toggleAccCard(el) {
+            playFeedback('tap');
+            const card = el.closest('.acc-card');
+            if (card) card.classList.toggle('open');
+        }
+
+        function renderSectionCard(sec, index) {
+            const isOpen = index === 0 ? 'open' : '';
+            const specsHtml = (sec.specs && sec.specs.length > 0)
+                ? `<div class="tech-table">${sec.specs.map(s => `<div class="tech-row"><span class="tech-key">${s.k}</span><span class="tech-val">${s.v}</span></div>`).join('')}</div>`
+                : '';
+            const bulletsHtml = (sec.bullets && sec.bullets.length > 0)
+                ? `<ul class="bullet-list">${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
+                : '';
+
+            return `
+                <div class="acc-card ${isOpen} stagger-item stagger-${Math.min(index + 2, 8)}">
+                    <div class="acc-header" onclick="toggleAccCard(this)">
+                        <div>
+                            <div class="acc-badge">${sec.badge || 'ALT BAŞLIK'}</div>
+                            <div class="acc-title">${sec.title}</div>
+                        </div>
+                        <span class="acc-arrow">▼</span>
+                    </div>
+                    <div class="acc-body">
+                        ${sec.text ? `<p>${sec.text}</p>` : ''}
+                        ${specsHtml}
+                        ${bulletsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
         function openLesson(idx) {
             playFeedback('tap');
             const item = lessons[idx];
+            const dynamicCards = (window.getCloudLessonCards ? window.getCloudLessonCards() : [])
+                .filter(c => Number(c.modIdx) === idx);
+
+            const allSections = [...item.sections, ...dynamicCards];
             const container = document.getElementById('lesson-container');
+
             container.innerHTML = `
                 <div class="lesson-hero stagger-item stagger-1">
                     <div style="font-family:'Anton',sans-serif; font-size:24px; line-height:1.15;">${item.title}</div>
-                    <span class="lesson-tag">${item.tag}</span>
+                    <span class="lesson-tag">${item.tag} • ${allSections.length} BÖLÜM</span>
                 </div>
-                <div class="content-box stagger-item stagger-2">
-                    <h3>${item.heading1}</h3>
-                    <p>${item.text1}</p>
-                    <div class="quote-box">${item.quote}</div>
-                    <h3 style="margin-top:16px;">${item.heading2}</h3>
-                    <ul class="bullet-list">
-                        ${item.bullets.map(b => `<li>${b}</li>`).join('')}
-                    </ul>
-                </div>
-                <button class="btn-primary stagger-item stagger-3" onclick="completeLesson(${idx})">DERSİ TAMAMLA VE DEVAM ET →</button>
+                ${item.quote ? `<div class="quote-box stagger-item stagger-1">${item.quote}</div>` : ''}
+                ${allSections.map((sec, i) => renderSectionCard(sec, i)).join('')}
+                <button class="btn-primary" style="margin-top:8px;" onclick="completeLesson(${idx})">DERSİ TAMAMLA VE DEVAM ET →</button>
             `;
             openScreen('screen-lesson', item.code, 'forward');
         }
@@ -2248,6 +2532,7 @@
             document.querySelectorAll('.admin-sub-tab').forEach(el => el.classList.remove('active'));
             document.getElementById('admtab-' + tab).classList.add('active');
             document.getElementById('admin-sec-cadets').style.display = tab === 'cadets' ? 'block' : 'none';
+            document.getElementById('admin-sec-lessons').style.display = tab === 'lessons' ? 'block' : 'none';
             document.getElementById('admin-sec-questions').style.display = tab === 'questions' ? 'block' : 'none';
             document.getElementById('admin-sec-messages').style.display = tab === 'messages' ? 'block' : 'none';
         }
@@ -2289,9 +2574,88 @@
                     </div>
                 `).join('');
 
+            if (window.renderAdminLessonCards) window.renderAdminLessonCards();
             if (window.renderAdminQuestions) window.renderAdminQuestions();
             if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
         };
+
+        const modShortNames = [
+            "01 Atatürk",
+            "02 Şehitlerimiz",
+            "03 Akademi",
+            "04 TEDE Notları",
+            "05 Bilgi Kitapçığı",
+            "06 Gemiler",
+            "07 Savunma"
+        ];
+
+        window.renderAdminLessonCards = function() {
+            const cList = window.getCloudLessonCards ? window.getCloudLessonCards() : [];
+            const countEl = document.getElementById('cloud-cards-count');
+            const box = document.getElementById('adm-cards-list');
+            if (countEl) countEl.innerText = cList.length;
+            if (!box) return;
+
+            box.innerHTML = cList.length === 0
+                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel modül kartı yok.</p></div>'
+                : cList.map((item) => `
+                    <div class="cadet-row">
+                        <div>
+                            <div style="font-size:10px; font-weight:800; color:var(--gold);">${modShortNames[item.modIdx] || 'MODÜL'} • ${item.badge || ''}</div>
+                            <div style="font-size:12.5px; font-weight:800;">${item.title}</div>
+                        </div>
+                        <button class="btn-mini-red" onclick="removeCloudLessonCard('${item.id}')">SİL</button>
+                    </div>
+                `).join('');
+        };
+
+        async function addCloudLessonCard() {
+            playFeedback('tap');
+            const modIdx = parseInt(document.getElementById('new-card-mod').value);
+            const badge = document.getElementById('new-card-badge').value.trim() || 'EK BİLGİ';
+            const title = document.getElementById('new-card-title').value.trim();
+            const text = document.getElementById('new-card-text').value.trim();
+            const specsRaw = document.getElementById('new-card-specs').value.trim();
+            const bulletsRaw = document.getElementById('new-card-bullets').value.trim();
+
+            if (!title || (!text && !specsRaw && !bulletsRaw)) {
+                alert('Lütfen en az alt başlık ve açıklama/özellik girin.');
+                return;
+            }
+
+            const specs = specsRaw
+                ? specsRaw.split('\n').map(line => {
+                    const parts = line.split(':');
+                    if (parts.length < 2) return null;
+                    return { k: parts[0].trim(), v: parts.slice(1).join(':').trim() };
+                }).filter(Boolean)
+                : [];
+
+            const bullets = bulletsRaw
+                ? bulletsRaw.split('\n').map(l => l.trim()).filter(Boolean)
+                : [];
+
+            await window.cloudAddLessonCard({
+                modIdx,
+                badge,
+                title,
+                text,
+                specs,
+                bullets
+            });
+
+            document.getElementById('new-card-badge').value = '';
+            document.getElementById('new-card-title').value = '';
+            document.getElementById('new-card-text').value = '';
+            document.getElementById('new-card-specs').value = '';
+            document.getElementById('new-card-bullets').value = '';
+            alert('Yeni bilgi kartı ilgili modüle canlı olarak eklendi!');
+        }
+
+        async function removeCloudLessonCard(id) {
+            playFeedback('tap');
+            await window.cloudDeleteLessonCard(id);
+        }
 
         window.renderAdminQuestions = function() {
             const qList = window.getCloudQuestions ? window.getCloudQuestions() : [];
@@ -2301,7 +2665,7 @@
             if (!box) return;
 
             box.innerHTML = qList.length === 0
-                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel soru yok (7 temel soru aktif).</p></div>'
+                ? '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz buluta eklenmiş özel soru yok (8 temel soru aktif).</p></div>'
                 : qList.map((item, i) => `
                     <div class="cadet-row">
                         <div>
