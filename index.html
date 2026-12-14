@@ -1545,20 +1545,25 @@
 
         // YÖNETİCİ ŞİFRE DOĞRULAMA (TAMAMEN SHA-256)
         window.verifyAdminPass = async function(plainPass) {
-            if (Date.now() < lockUntil) return false;
-            const h = await hashPassword(plainPass);
-            const activeHash = cloudAdminHash || DEFAULT_ADMIN_HASH;
-            if (h === activeHash) {
-                loginFailCount = 0;
-                return true;
-            }
-            loginFailCount++;
-            if (loginFailCount >= 5) {
-                lockUntil = Date.now() + 30000;
-                loginFailCount = 0;
-            }
-            return false;
-        };
+    if (Date.now() < lockUntil) return false;
+    const h = await hashPassword(plainPass);
+    if (cloudAdminHash) {
+        if (h === cloudAdminHash) {
+            loginFailCount = 0;
+            return true;
+        }
+    } else if (plainPass === "1923") {
+        await window.cloudUpdateAdminPass(plainPass);
+        loginFailCount = 0;
+        return true;
+    }
+    loginFailCount++;
+    if (loginFailCount >= 5) {
+        lockUntil = Date.now() + 30000;
+        loginFailCount = 0;
+    }
+    return false;
+};
 
         window.cloudUpdateAdminPass = async function(newPlainPass) {
             const newHash = await hashPassword(newPlainPass);
