@@ -1210,7 +1210,7 @@
                 <button class="auth-tab" id="tab-admin" onclick="switchAuthTab('admin')">YÖNETİCİ</button>
             </div>
 
-            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU (E-POSTADAKİ LİNKTEN GELİNCE OTOMATİK AÇILIR) -->
+            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU -->
             <div id="form-reset-password" style="display:none;">
                 <div class="content-box" style="border-color:var(--gold); margin-bottom:14px;">
                     <h3>ŞİFRE YENİLEME DOĞRULANDI</h3>
@@ -1799,9 +1799,7 @@
             updatePassword,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import {
-            getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, increment
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, increment, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAmwkG9qV-1GfxtfD41wtxuezR9euEan3E",
@@ -1887,7 +1885,7 @@
         let cloudAuditLogs = [];
         let noticeHistory = [];
 
-                function updateNetworkStatusBadge() {
+        function updateNetworkStatusBadge() {
             const dot = document.getElementById("cloud-dot");
             const statusText = document.getElementById("cloud-status-text");
             if (!navigator.onLine) {
@@ -1920,7 +1918,6 @@
                 statusText.innerText = "ÇEVRİMDIŞI // GİRİŞ VE CANLI VERİ İNTERNET GEREKTİRİR";
             }
         });
-
 
         // 2. DUYURU & SINAV SAYACI
         onSnapshot(doc(db, "system", "notice"), (docSnap) => {
@@ -2204,39 +2201,163 @@
                             resolve(snap.data());
                             return;
                         }
-                    } catch (err) { if (!navigator.onLine || (err && (err.code === "unavailable" || err.code === "failed-precondition"))) { resolve({ __offline: true, uid: fbUser.uid }); return; } }
+                    } catch (err) {
+                        if (!navigator.onLine || (err && (err.code === "unavailable" || err.code === "failed-precondition"))) {
+                            resolve({ __offline: true, uid: fbUser.uid });
+                            return;
+                        }
+                    }
                     resolve(null);
                 });
             });
         };
 
-        window.cloudSyncStudentProfile = async function(user, name, payload) {
-            if (!user || !auth.currentUser) return;
-            const safeScore = Math.min(100, Math.max(0, Math.floor(Number(payload.bestScore) || 0)));
-            const safeMods = Math.min(7, Math.max(0, Math.floor(Number(payload.completedCount) || 0)));
+        window.cloudSyncStudentProfile = async function(user, _name, payload) {
             try {
-                await updateDoc(doc(db, "cadets", user), {
-                    bestScore: safeScore,
-                    completedCount: safeMods,
-                    wrongIds: Array.isArray(payload.wrongIds) ? payload.wrongIds.slice(0, 100) : [],
-                    favorites: Array.isArray(payload.favorites) ? payload.favorites.slice(0, 20) : [],
-                    lastLesson: Number.isInteger(payload.lastLesson) ? payload.lastLesson : -1,
-                    examHistory: Array.isArray(payload.examHistory) ? payload.examHistory.slice(0, 20) : [],
-                    streak: Math.max(1, Math.floor(Number(payload.streak) || 1)),
-                    lastStreakDate: String(payload.lastStreakDate || ""),
-                    badges: Array.isArray(payload.badges) ? payload.badges : [],
-                    lastActive: Date.now()
-                });
-            } catch (e) {}
-            try {
-                await setDoc(doc(db, "leaderboard", user), {
-                    name: String(name || "").slice(0, 60),
-                    user: String(user).slice(0, 20),
-                    bestScore: safeScore,
-                    completedCount: safeMods,
-                    updatedAt: Date.now()
+                const safeUser = String(user || '').trim();
+                if (!/^[A-Za-z0-9_.-]{3,30}$/.test(safeUser)) {
+                    throw new Error('Geçersiz öğrenci numarası.');
+                }
+                if (!payload || typeof payload !== 'object') {
+                    throw new Error('Geçersiz ilerleme verisi.');
+                }
+
+                const cadetRef = doc(db, 'cadets', safeUser);
+                const cadetSnap = await getDoc(cadetRef);
+                if (!cadetSnap.exists()) {
+                    throw new Error('Öğrenci kaydı bulunamadı.');
+                }
+
+                const cadetData = cadetSnap.data() || {};
+                if (typeof cadetData.name !== 'string' || cadetData.name.trim().length === 0) {
+                    throw new Error('Kayıtlı öğrenci ismi bulunamadı.');
+                }
+                const authoritativeName = cadetData.name;
+                const nowTs = Date.now();
+                const cadetUpdateData = { lastActive: nowTs };
+
+                const existingScore = Number.isInteger(cadetData.bestScore) ? cadetData.bestScore : 0;
+                let targetScore = existingScore;
+                if (payload.bestScore !== undefined && payload.bestScore !== null) {
+                    const rawScore = Number(payload.bestScore);
+                    if (Number.isFinite(rawScore)) {
+                        const clampedScore = Math.max(0, Math.min(100, Math.floor(rawScore)));
+                        targetScore = Math.max(existingScore, clampedScore);
+                        cadetUpdateData.bestScore = targetScore;
+                    }
+                }
+
+                const existingMods = Number.isInteger(cadetData.completedCount) ? cadetData.completedCount : 0;
+                let targetMods = existingMods;
+                if (payload.completedCount !== undefined && payload.completedCount !== null) {
+                    const rawMods = Number(payload.completedCount);
+                    if (Number.isFinite(rawMods)) {
+                        const clampedMods = Math.max(0, Math.min(7, Math.floor(rawMods)));
+                        targetMods = Math.max(existingMods, clampedMods);
+                        cadetUpdateData.completedCount = targetMods;
+                    }
+                }
+
+                if (payload.streak !== undefined && payload.streak !== null) {
+                    const rawStreak = Number(payload.streak);
+                    if (Number.isFinite(rawStreak)) {
+                        cadetUpdateData.streak = Math.max(1, Math.min(3650, Math.floor(rawStreak)));
+                    }
+                }
+
+                if (payload.lastLesson !== undefined && payload.lastLesson !== null) {
+                    const rawLesson = Number(payload.lastLesson);
+                    if (Number.isFinite(rawLesson)) {
+                        cadetUpdateData.lastLesson = Math.max(-1, Math.min(6, Math.floor(rawLesson)));
+                    }
+                }
+
+                if (Array.isArray(payload.wrongIds)) {
+                    cadetUpdateData.wrongIds = Array.from(
+                        new Set(
+                            payload.wrongIds
+                                .filter((w) => typeof w === 'string')
+                                .map((w) => w.trim().slice(0, 80))
+                                .filter((w) => w.length > 0)
+                        )
+                    ).slice(0, 100);
+                }
+
+                if (Array.isArray(payload.favorites)) {
+                    cadetUpdateData.favorites = Array.from(
+                        new Set(
+                            payload.favorites.filter((f) => Number.isInteger(f) && f >= 0 && f <= 6)
+                        )
+                    ).slice(0, 7);
+                }
+
+                if (Array.isArray(payload.examHistory)) {
+                    cadetUpdateData.examHistory = payload.examHistory
+                        .filter((e) => {
+                            if (!e || typeof e !== 'object' || Array.isArray(e)) return false;
+                            if (
+                                typeof e.date !== 'string' || e.date.length === 0 || e.date.length > 40 ||
+                                typeof e.label !== 'string' || e.label.length === 0 || e.label.length > 80 ||
+                                typeof e.score !== 'number' || !Number.isInteger(e.score) ||
+                                typeof e.total !== 'number' || !Number.isInteger(e.total) ||
+                                typeof e.pct !== 'number' || !Number.isInteger(e.pct)
+                            ) {
+                                return false;
+                            }
+                            if (e.total <= 0 || e.total > 500) return false;
+                            if (e.score < 0 || e.score > e.total) return false;
+                            if (e.pct < 0 || e.pct > 100) return false;
+
+                            const expectedPct = Math.round((e.score / e.total) * 100);
+                            return Math.abs(e.pct - expectedPct) <= 1;
+                        })
+                        .map((e) => ({
+                            date: e.date,
+                            label: e.label,
+                            score: e.score,
+                            total: e.total,
+                            pct: e.pct
+                        }))
+                        .slice(0, 20);
+                }
+
+                if (Array.isArray(payload.badges)) {
+                    cadetUpdateData.badges = Array.from(
+                        new Set(
+                            payload.badges
+                                .filter((b) => typeof b === 'string')
+                                .map((b) => b.trim().slice(0, 40))
+                                .filter((b) => b.length > 0)
+                        )
+                    ).slice(0, 30);
+                }
+
+                if (typeof payload.lastStreakDate === 'string' && payload.lastStreakDate.trim().length > 0) {
+                    cadetUpdateData.lastStreakDate = payload.lastStreakDate.trim().slice(0, 20);
+                }
+
+                const leaderboardRef = doc(db, 'leaderboard', safeUser);
+                const batch = writeBatch(db);
+                batch.update(cadetRef, cadetUpdateData);
+                batch.set(leaderboardRef, {
+                    name: authoritativeName,
+                    user: safeUser,
+                    bestScore: targetScore,
+                    completedCount: targetMods,
+                    updatedAt: nowTs
                 }, { merge: true });
-            } catch (e) {}
+
+                await batch.commit();
+                return true;
+            } catch (err) {
+                console.error('Bulut ilerleme senkronizasyonu başarısız:', err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('İlerleme buluta kaydedilemedi.');
+                } else if (typeof window.notifyUser === 'function') {
+                    window.notifyUser('İlerleme buluta kaydedilemedi.');
+                }
+                return false;
+            }
         };
 
         window.cloudRecordWrongQuestionStat = async function(qKey, qText) {
@@ -3223,7 +3344,7 @@
             else if (currentScreenId !== 'screen-home') goBackHome();
         }
 
-                        function clearLocalUserData(userObj) {
+        function clearLocalUserData(userObj) {
             if (userObj && userObj.user) {
                 localStorage.removeItem(getUserStorageKey(userObj.user));
             }
@@ -3247,7 +3368,6 @@
             showAuthMsg('Güvenli çıkış yapıldı. Çevrimdışı modda yalnızca önceden açılan dersler görüntülenebilir.', true);
         }
 
-        
         window.forceLogoutFromGuard = logout;
 
         function triggerRadarScan() {
