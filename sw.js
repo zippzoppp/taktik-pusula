@@ -1,5 +1,6 @@
 // Taktik Pusula - Service Worker
-const CACHE_NAME = 'taktik-pusula-v2';
+const CACHE_PREFIX = 'taktik-pusula-';
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const SHELL = [
   './',
   './index.html',
@@ -8,14 +9,32 @@ const SHELL = [
   './icon-512.png'
 ];
 
-// Çevrimdışı için önbelleğe alınacak dış kaynaklar (sadece statik dosyalar).
-// Firestore / Auth API istekleri bilerek DIŞARIDA bırakıldı.
 const STATIC_HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+function getScopeBasePath() {
+  try {
+    const scopeUrl = new URL(self.registration.scope);
+    return scopeUrl.pathname.endsWith('/') ? scopeUrl.pathname : `${scopeUrl.pathname}/`;
+  } catch (_) {
+    return '/';
+  }
+}
+
+function isAllowedSameOriginAsset(url) {
+  const basePath = getScopeBasePath();
+  const allowedPaths = [
+    basePath,
+    `${basePath}index.html`,
+    `${basePath}manifest.json`,
+    `${basePath}icon-192.png`,
+    `${basePath}icon-512.png`
+  ];
+  return allowedPaths.includes(url.pathname);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      // Tek bir dosya bulunamasa bile kurulum başarısız olmasın
       Promise.allSettled(SHELL.map((url) => cache.add(url)))
     )
   );
@@ -24,9 +43,15 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -34,52 +59,70 @@ function cacheable(response) {
   return response && (response.ok || response.type === 'opaque');
 }
 
+async function writeToCache(cacheName, req, response) {
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(req, response.clone());
+  } catch (_) {}
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // 1) Aynı site: önce ağ, olmazsa önbellek (güncellemeler hemen gelsin)
+  // 1) Aynı origin: hassas parametreleri asla cache'e alma veya cache'den sunma
   if (url.origin === self.location.origin) {
-    // Şifre sıfırlama kodu içeren adresleri asla önbelleğe alma
-    const sensitive = url.search.includes('oobCode');
+    const sensitive = url.searchParams.has('oobCode');
+    const basePath = getScopeBasePath();
 
-    event.respondWith(
-      fetch(req)
-        .then((response) => {
-          if (!sensitive && cacheable(response)) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const hit = await caches.match(req, { ignoreSearch: true });
-          if (hit) return hit;
-          if (req.mode === 'navigate') {
-            return (await caches.match('./index.html')) || (await caches.match('./'));
-          }
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(req);
+        if (!sensitive && cacheable(response) && isAllowedSameOriginAsset(url)) {
+          await writeToCache(CACHE_NAME, req, response);
+        }
+        return response;
+      } catch (_) {
+        if (sensitive) {
           return Response.error();
-        })
-    );
+        }
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return (
+            (await caches.match(`${basePath}index.html`)) ||
+            (await caches.match(basePath)) ||
+            Response.error()
+          );
+        }
+        return Response.error();
+      }
+    })());
     return;
   }
 
-  // 2) Firebase SDK ve yazı tipleri: önbellek öncelikli, arka planda yenile
+  // 2) Firebase SDK ve yazı tipleri: önbellek öncelikli, yenilemeyi yaşam döngüsüne bağla
   if (STATIC_HOSTS.includes(url.hostname)) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        const network = fetch(req)
-          .then((response) => {
-            if (cacheable(response)) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, clone));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || network;
-      })
-    );
+    const refreshPromise = (async () => {
+      try {
+        const response = await fetch(req);
+        if (cacheable(response)) {
+          await writeToCache(CACHE_NAME, req, response);
+        }
+        return response;
+      } catch (_) {
+        return null;
+      }
+    })();
+
+    event.waitUntil(refreshPromise);
+
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      const netRes = await refreshPromise;
+      return netRes || Response.error();
+    })());
   }
 });
