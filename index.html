@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" id="meta-theme-color" content="#0F1E36">
     <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Taktik Pusula">
     <title>Taktik Pusula</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2202,7 +2204,7 @@
                             resolve(snap.data());
                             return;
                         }
-                    } catch (_) {}
+                    } catch (err) { if (!navigator.onLine || (err && (err.code === "unavailable" || err.code === "failed-precondition"))) { resolve({ __offline: true, uid: fbUser.uid }); return; } }
                     resolve(null);
                 });
             });
@@ -3044,7 +3046,10 @@
             if (isResetLink) return;
 
             const savedUser = JSON.parse(localStorage.getItem('tp_saved_session') || 'null');
-            if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
+            if (savedUser && savedUser.user && !window.cloudVerifySavedSession && !navigator.onLine) {
+                try { loadLocalUserState(savedUser.user); enterApp({ ...savedUser }, true); }
+                catch (e) { showAuthMsg('Bağlantı yok. Giriş için internet gerekli.'); }
+            } else if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
                 const verified = await window.cloudVerifySavedSession(savedUser.user);
                 if (verified) {
                     loadLocalUserState(savedUser.user);
@@ -3150,6 +3155,7 @@
             const remember = document.getElementById('remember-me').checked;
             if (!u || !p) return showAuthMsg('E-posta adresi ve şifre girin.');
 
+            if (!window.cloudLogin || !navigator.onLine) return showAuthMsg('Bağlantı yok. Giriş için internet gerekli.');
             const res = await window.cloudLogin(u, p);
             if (!res.ok) return showAuthMsg(res.msg, false);
 
@@ -3230,7 +3236,7 @@
             playFeedback('tap');
             const prevUser = currentUser;
             if (window.cloudSignOutUser) await window.cloudSignOutUser();
-            clearLocalUserData(prevUser);
+            if (navigator.onLine) clearLocalUserData(prevUser);
             currentUser = null;
             localStorage.removeItem('tp_saved_session');
             clearInterval(timerInt);
