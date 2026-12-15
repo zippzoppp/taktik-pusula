@@ -1,18 +1,12 @@
-/* ==========================================================================
-   TAKTİK PUSULA - SERVICE WORKER (SÜRÜM: v4)
-   Amaç: Yalnızca statik uygulama kabuğunu (HTML, manifest, yerel varlıklar)
-   önbelleğe alır. Firebase Auth/Firestore istekleri ve kullanıcı verileri
-   kesinlikle önbelleğe alınmaz.
-   ========================================================================== */
-
-const CACHE_VERSION = 'taktik-pusula-shell-v4';
+const CACHE_VERSION = 'taktik-pusula-shell-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-// 1. KURULUM: Hata toleranslı önbellekleme (tek dosya hatası kurulumu bozmaz)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then(async (cache) => {
@@ -26,7 +20,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// 2. ETKİNLEŞTİRME: Eski sürüm önbellekleri temizle ve yeni sürümü anında devral
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -40,19 +33,13 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. AĞ İSTEKLERİ YÖNETİMİ
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-
-  // Yalnızca GET isteklerini işle (POST, PUT, DELETE vb. dokunmadan geçer)
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // Firebase Auth, Firestore, Google API ve diğer dış kaynakları ASLA cache'leme
   if (url.origin !== self.location.origin) return;
 
-  // HTML / Sayfa Gezinme İstekleri: Network-First (Önce güncel sürüm, yoksa cache)
   const isNavigation =
     req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html');
@@ -84,7 +71,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Diğer Yerel Statik Dosyalar (manifest.json, yerel ikon/CSS/JS): Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cachedRes) => {
       const fetchPromise = fetch(req)
