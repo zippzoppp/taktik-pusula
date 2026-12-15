@@ -1,0 +1,18 @@
+{
+  "name": "Taktik Pusula",
+  "short_name": "Taktik Pusula",
+  "description": "Deniz Harp Okulu Hazırlık ve Eğitim Uygulaması",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F1E36",
+  "theme_color": "#0F1E36",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 245'%3E%3Crect width='260' height='245' fill='%230F1E36'/%3E%3Cpolygon points='130,14 113,38 147,38' fill='%23FFFFFF'/%3E%3Cpolygon points='48,66 74,46 74,86' fill='%23FFFFFF'/%3E%3Cpolygon points='212,66 186,46 186,86' fill='%23FFFFFF'/%3E%3Crect x='72' y='58' width='116' height='16' fill='%23FFFFFF'/%3E%3Crect x='122' y='36' width='16' height='62' fill='%23FFFFFF'/%3E%3Cpath d='M130 228 C154 206, 182 201, 200 201 C210 180, 216 156, 218 136 C208 150, 196 159, 185 164 L198 166 C187 181, 166 186, 149 177 C142 173, 139 165, 139 155 L121 155 C121 165, 118 173, 111 177 C94 186, 73 181, 62 166 L75 164 C64 159, 52 150, 42 136 C44 156, 50 180, 60 201 C78 201, 106 206, 130 228 Z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
