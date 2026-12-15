@@ -1885,21 +1885,40 @@
         let cloudAuditLogs = [];
         let noticeHistory = [];
 
+                function updateNetworkStatusBadge() {
+            const dot = document.getElementById("cloud-dot");
+            const statusText = document.getElementById("cloud-status-text");
+            if (!navigator.onLine) {
+                if (dot) dot.style.backgroundColor = "#dc2626";
+                if (statusText) {
+                    statusText.innerText = "ÇEVRİMDIŞI // YALNIZCA ÖNBELLEKTEKİ DERSLER AÇILIR";
+                }
+                return;
+            }
+            if (dot) dot.style.backgroundColor = "#16a34a";
+            if (statusText) {
+                statusText.innerText = "BULUT SİSTEMİ AKTİF // GÜVENLİ BAĞLANTI";
+            }
+        }
+
+        window.addEventListener("online", updateNetworkStatusBadge);
+        window.addEventListener("offline", updateNetworkStatusBadge);
+
         // 1. LİDERLİK TABLOSU
         onSnapshot(collection(db, "leaderboard"), (snapshot) => {
             cloudLeaderboard = [];
             snapshot.forEach((docSnap) => cloudLeaderboard.push(docSnap.data()));
-            const dot = document.getElementById("cloud-dot");
-            const statusText = document.getElementById("cloud-status-text");
-            if (dot) dot.style.backgroundColor = "#16a34a";
-            if (statusText) statusText.innerText = "BULUT SİSTEMİ AKTİF // GÜVENLİ BAĞLANTI";
+            updateNetworkStatusBadge();
             if (window.renderLeaderboard) window.renderLeaderboard();
         }, () => {
             const dot = document.getElementById("cloud-dot");
             const statusText = document.getElementById("cloud-status-text");
             if (dot) dot.style.backgroundColor = "#dc2626";
-            if (statusText) statusText.innerText = "ÇEVRİMDIŞI MOD // ÖNBELLEK AKTİF";
+            if (statusText) {
+                statusText.innerText = "ÇEVRİMDIŞI // GİRİŞ VE CANLI VERİ İNTERNET GEREKTİRİR";
+            }
         });
+
 
         // 2. DUYURU & SINAV SAYACI
         onSnapshot(doc(db, "system", "notice"), (docSnap) => {
@@ -3198,9 +3217,20 @@
             else if (currentScreenId !== 'screen-home') goBackHome();
         }
 
+                        function clearLocalUserData(userObj) {
+            if (userObj && userObj.user) {
+                localStorage.removeItem(getUserStorageKey(userObj.user));
+            }
+            Object.keys(localStorage)
+                .filter((k) => k.startsWith("tp_u_"))
+                .forEach((k) => localStorage.removeItem(k));
+        }
+
         async function logout() {
             playFeedback('tap');
+            const prevUser = currentUser;
             if (window.cloudSignOutUser) await window.cloudSignOutUser();
+            clearLocalUserData(prevUser);
             currentUser = null;
             localStorage.removeItem('tp_saved_session');
             clearInterval(timerInt);
@@ -3208,9 +3238,10 @@
             document.getElementById('auth-screen').style.display = 'flex';
             document.getElementById('login-pass').value = '';
             document.getElementById('admin-pass').value = '';
-            showAuthMsg('');
+            showAuthMsg('Güvenli çıkış yapıldı. Çevrimdışı modda yalnızca önceden açılan dersler görüntülenebilir.', true);
         }
 
+        
         window.forceLogoutFromGuard = logout;
 
         function triggerRadarScan() {
