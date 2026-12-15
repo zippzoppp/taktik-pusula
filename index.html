@@ -1180,7 +1180,7 @@
         </div>
     </div>
 
-    <!-- ================= 2. GİRİŞ / KAYIT / YÖNETİCİ EKRANI ================= -->
+    <!-- ================= 2. GİRİŞ / KAYIT / YÖNETİCİ / UYGULAMA İÇİ ŞİFRE YENİLEME ================= -->
     <div id="auth-screen">
         <div>
             <div class="auth-top-logo">
@@ -1202,10 +1202,28 @@
                 <span id="cloud-status-text">BULUT SİSTEMİ BAĞLANIYOR...</span>
             </div>
 
-            <div class="auth-tabs">
+            <div class="auth-tabs" id="auth-tabs-bar">
                 <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">GİRİŞ YAP</button>
                 <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">KAYIT OL</button>
                 <button class="auth-tab" id="tab-admin" onclick="switchAuthTab('admin')">YÖNETİCİ</button>
+            </div>
+
+            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU (E-POSTADAKİ LİNKTEN GELİNCE OTOMATİK AÇILIR) -->
+            <div id="form-reset-password" style="display:none;">
+                <div class="content-box" style="border-color:var(--gold); margin-bottom:14px;">
+                    <h3>ŞİFRE YENİLEME DOĞRULANDI</h3>
+                    <p style="margin:0; font-size:12px;" id="reset-target-email">Hesabınız için yeni şifrenizi aşağıdan belirleyin.</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Yeni Şifre (En Az 6 Karakter)</label>
+                    <input type="password" id="reset-new-pass1" class="form-input" placeholder="Yeni şifrenizi yazın">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Yeni Şifre Tekrar</label>
+                    <input type="password" id="reset-new-pass2" class="form-input" placeholder="Yeni şifrenizi tekrar yazın">
+                </div>
+                <button class="btn-gold" id="btn-confirm-reset" onclick="handleConfirmResetPassword()">YENİ ŞİFREYİ KAYDET VE GİRİŞE DÖN</button>
+                <button class="btn-outline" onclick="cancelResetMode()">VAZGEÇ</button>
             </div>
 
             <!-- GİRİŞ FORMU -->
@@ -1240,7 +1258,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">E-Posta Adresi (Şifre Kurtarma İçin)</label>
-                    <input type="email" id="reg-email" class="form-input" placeholder="ornek@eposta.com">
+                    <input type="email" id="reg-email" class="form-input" placeholder="ornek@gmail.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Şifre</label>
@@ -1773,6 +1791,8 @@
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
             sendPasswordResetEmail,
+            verifyPasswordResetCode,
+            confirmPasswordReset,
             signOut,
             updatePassword,
             onAuthStateChanged
@@ -1818,6 +1838,9 @@
                 case "auth/wrong-password":
                 case "auth/user-not-found":
                     return "E-posta adresi veya şifre hatalı.";
+                case "auth/expired-action-code":
+                case "auth/invalid-action-code":
+                    return "Şifre sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış.";
                 case "auth/too-many-requests":
                     return "Çok fazla başarısız deneme yapıldı. Lütfen birkaç dakika bekleyin.";
                 case "auth/network-request-failed":
@@ -1826,6 +1849,31 @@
                     return "Doğrulama hatası: " + (code || "Bilinmeyen hata");
             }
         }
+
+        // URL'DE ŞİFRE SIFIRLAMA KODU (oobCode) VARSA UYGULAMA İÇİ EKRANI AÇ
+        window.checkIncomingResetLink = async function() {
+            const params = new URLSearchParams(window.location.search);
+            const mode = params.get("mode");
+            const oobCode = params.get("oobCode");
+            if (mode === "resetPassword" && oobCode) {
+                try {
+                    const email = await verifyPasswordResetCode(auth, oobCode);
+                    if (window.openInAppPasswordReset) {
+                        window.openInAppPasswordReset(oobCode, email);
+                    }
+                    return true;
+                } catch (e) {
+                    if (window.showAuthMsgExternal) {
+                        window.showAuthMsgExternal(mapAuthError(e.code), false);
+                    }
+                }
+            }
+            return false;
+        };
+
+        window.cloudConfirmPasswordReset = async function(oobCode, newPass) {
+            await confirmPasswordReset(auth, oobCode, newPass);
+        };
 
         let cloudCadets = [];
         let cloudLeaderboard = [];
@@ -2004,7 +2052,7 @@
 
         window.getFeedbackError = () => feedbackFetchError;
 
-        // KAYIT (GERÇEK E-POSTA + OKUL NUMARASI)
+        // KAYIT
         window.cloudRegister = async function(name, user, email, pass) {
             const btn = document.getElementById("btn-reg-submit");
             btn.disabled = true;
@@ -2058,17 +2106,21 @@
             }
         };
 
-        // GERÇEK E-POSTA İLE ŞİFRE SIFIRLAMA BAĞLANTISI
+        // GERÇEK E-POSTA İLE DOĞRUDAN UYGULAMA İÇİ YÖNLENDİRMELİ ŞİFRE SIFIRLAMA
         window.cloudRequestPasswordReset = async function(emailInput) {
             const cleanEmail = emailInput.trim().toLowerCase();
             if (!cleanEmail.includes("@")) {
                 throw new Error("Şifre sıfırlama bağlantısı için kayıtlı e-posta adresinizi yazın.");
             }
             auth.languageCode = "tr";
-            await sendPasswordResetEmail(auth, cleanEmail);
+            const returnUrl = window.location.origin + window.location.pathname;
+            await sendPasswordResetEmail(auth, cleanEmail, {
+                url: returnUrl,
+                handleCodeInApp: false
+            });
         };
 
-        // GİRİŞ (GERÇEK E-POSTA VEYA ESKİ SANAL E-POSTA DESTEKLİ)
+        // GİRİŞ
         window.cloudLogin = async function(loginIdentifier, pass) {
             const cleanInput = loginIdentifier.trim().toLowerCase();
             if (!cleanInput || cleanInput === "komuta" || cleanInput === ADMIN_EMAIL) {
@@ -2605,6 +2657,7 @@
         let userStreak = 1;
         let lastStreakDate = '';
         let earnedBadges = [];
+        let incomingResetOobCode = '';
 
         function getUserStorageKey(user) {
             return 'tp_u_' + String(user || 'guest').toLowerCase();
@@ -2918,8 +2971,58 @@
             setMetaThemeColor(isDark ? '#0F1E36' : '#FFFFFF');
         }
 
+        window.openInAppPasswordReset = function(oobCode, email) {
+            incomingResetOobCode = oobCode;
+            hideSplashScreen();
+            document.getElementById('auth-screen').style.display = 'flex';
+            document.getElementById('app-shell').style.display = 'none';
+            document.getElementById('auth-tabs-bar').style.display = 'none';
+            document.getElementById('form-login').style.display = 'none';
+            document.getElementById('form-register').style.display = 'none';
+            document.getElementById('form-admin').style.display = 'none';
+            document.getElementById('form-reset-password').style.display = 'block';
+            document.getElementById('reset-target-email').innerText = `${email} hesabı için yeni şifrenizi belirleyin:`;
+            showAuthMsg('');
+        };
+
+        function cancelResetMode() {
+            incomingResetOobCode = '';
+            try { history.replaceState({}, document.title, window.location.pathname); } catch (_) {}
+            document.getElementById('form-reset-password').style.display = 'none';
+            document.getElementById('auth-tabs-bar').style.display = 'grid';
+            switchAuthTab('login');
+        }
+
+        async function handleConfirmResetPassword() {
+            playFeedback('tap');
+            const p1 = document.getElementById('reset-new-pass1').value.trim();
+            const p2 = document.getElementById('reset-new-pass2').value.trim();
+            if (p1.length < 6) return showAuthMsg('Yeni şifre en az 6 karakter olmalıdır.');
+            if (p1 !== p2) return showAuthMsg('Girdiğiniz şifreler birbiriyle uyuşmuyor.');
+
+            const btn = document.getElementById('btn-confirm-reset');
+            btn.disabled = true;
+            btn.innerText = 'KAYDEDİLİYOR...';
+            try {
+                await window.cloudConfirmPasswordReset(incomingResetOobCode, p1);
+                btn.disabled = false;
+                btn.innerText = 'YENİ ŞİFREYİ KAYDET VE GİRİŞE DÖN';
+                document.getElementById('reset-new-pass1').value = '';
+                document.getElementById('reset-new-pass2').value = '';
+                cancelResetMode();
+                showAuthMsg('Şifreniz başarıyla güncellendi! Yeni şifrenizle giriş yapabilirsiniz.', true);
+            } catch (e) {
+                btn.disabled = false;
+                btn.innerText = 'YENİ ŞİFREYİ KAYDET VE GİRİŞE DÖN';
+                showAuthMsg('Bağlantı süresi dolmuş veya geçersiz. Lütfen yeniden şifre sıfırlama isteyin.');
+            }
+        }
+
         window.addEventListener('load', async () => {
             document.getElementById('haptic-btn').innerText = hapticsEnabled ? 'AÇIK' : 'KAPALI';
+
+            const isResetLink = window.checkIncomingResetLink ? await window.checkIncomingResetLink() : false;
+            if (isResetLink) return;
 
             const savedUser = JSON.parse(localStorage.getItem('tp_saved_session') || 'null');
             if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
@@ -2984,6 +3087,7 @@
             box.style.color = ok ? '#16a34a' : '#dc2626';
             box.innerText = msg;
         }
+        window.showAuthMsgExternal = showAuthMsg;
 
         async function handleForgotPassword() {
             playFeedback('tap');
@@ -2994,7 +3098,7 @@
             }
             try {
                 await window.cloudRequestPasswordReset(u);
-                showAuthMsg('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.', true);
+                showAuthMsg('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Bağlantıya dokunduğunuzda uygulama içinde yeni şifre ekranı açılacaktır.', true);
             } catch (e) {
                 showAuthMsg(e.message || ('Hata: ' + (e.code || 'Gönderilemedi')));
             }
