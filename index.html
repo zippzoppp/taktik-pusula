@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" id="meta-theme-color" content="#0F1E36">
+    <link rel="manifest" href="./manifest.json">
     <title>Taktik Pusula</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1210,8 +1211,8 @@
             <!-- GİRİŞ FORMU -->
             <div id="form-login">
                 <div class="form-group">
-                    <label class="form-label">Okul Numarası</label>
-                    <input type="text" id="login-user" class="form-input" placeholder="Okul numaranızı girin">
+                    <label class="form-label">E-Posta Adresi veya Okul Numarası</label>
+                    <input type="text" id="login-user" class="form-input" placeholder="E-posta adresinizi girin">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Şifre</label>
@@ -1236,6 +1237,10 @@
                 <div class="form-group">
                     <label class="form-label">Okul Numarası</label>
                     <input type="text" id="reg-user" class="form-input" placeholder="Örn: 1248">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">E-Posta Adresi (Şifre Kurtarma İçin)</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="ornek@eposta.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Şifre</label>
@@ -1663,7 +1668,7 @@
             <!-- YÖNETİCİ SEKME 4: BİLDİRİMLER, SAYAÇ, ŞİFRE & YÖNETİCİ KAYITLARI -->
             <div id="admin-sec-messages" style="display:none;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <div class="section-heading" style="margin-bottom:0;">GELEN ÖĞRENCİ BİLDİRİMLERİ & ŞİFRE TALEPLERİ (<span id="feedback-count">0</span>)</div>
+                    <div class="section-heading" style="margin-bottom:0;">GELEN ÖĞRENCİ BİLDİRİMLERİ (<span id="feedback-count">0</span>)</div>
                     <button class="nav-chip gold-chip" onclick="refreshFeedbacksNow()">YENİLE ↻</button>
                 </div>
                 <div id="adm-feedback-list" style="margin-bottom:20px;"></div>
@@ -1767,6 +1772,7 @@
             getAuth,
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
+            sendPasswordResetEmail,
             signOut,
             updatePassword,
             onAuthStateChanged
@@ -1803,13 +1809,15 @@
         function mapAuthError(code) {
             switch (code) {
                 case "auth/email-already-in-use":
-                    return "Bu okul numarası ile kayıt mevcut. Şifrenizi unuttuysanız 'Şifremi Unuttum' ile sıfırlama talebi gönderin.";
+                    return "Bu e-posta adresi ile daha önce kayıt oluşturulmuş.";
+                case "auth/invalid-email":
+                    return "Lütfen geçerli bir e-posta adresi girin.";
                 case "auth/weak-password":
                     return "Şifre çok zayıf. En az 6 karakter belirleyin.";
                 case "auth/invalid-credential":
                 case "auth/wrong-password":
                 case "auth/user-not-found":
-                    return "Okul numarası veya şifre hatalı.";
+                    return "E-posta adresi veya şifre hatalı.";
                 case "auth/too-many-requests":
                     return "Çok fazla başarısız deneme yapıldı. Lütfen birkaç dakika bekleyin.";
                 case "auth/network-request-failed":
@@ -1897,7 +1905,7 @@
             if (window.renderAdminLessonCards) window.renderAdminLessonCards();
         }, () => {});
 
-        // 4. ANLIK HESAP DURUMU KORUMASI (DONDURULUR VEYA SİLİNİRSE ANINDA ÇIKIŞ)
+        // 4. ANLIK HESAP DURUMU KORUMASI
         let unsubCadetGuard = null;
         window.startStudentAccountGuard = function(user) {
             if (unsubCadetGuard) unsubCadetGuard();
@@ -1969,10 +1977,10 @@
             });
         };
 
-        window.startStudentFeedbackListener = function(user) {
+        window.startStudentFeedbackListener = function(uid) {
             if (unsubMyFb) unsubMyFb();
-            if (!user) return;
-            const q = query(collection(db, "feedbacks"), where("senderUser", "==", user));
+            if (!uid) return;
+            const q = query(collection(db, "feedbacks"), where("senderUid", "==", uid));
             unsubMyFb = onSnapshot(q, (snapshot) => {
                 myStudentFeedbacks = [];
                 snapshot.forEach((docSnap) => myStudentFeedbacks.push({ id: docSnap.id, ...docSnap.data() }));
@@ -1996,22 +2004,26 @@
 
         window.getFeedbackError = () => feedbackFetchError;
 
-        // KAYIT
-        window.cloudRegister = async function(name, user, pass) {
+        // KAYIT (GERÇEK E-POSTA + OKUL NUMARASI)
+        window.cloudRegister = async function(name, user, email, pass) {
             const btn = document.getElementById("btn-reg-submit");
             btn.disabled = true;
             btn.innerText = "GÖNDERİLİYOR...";
             try {
                 const cleanUser = user.replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+                const cleanEmail = email.trim().toLowerCase();
                 if (!cleanUser || cleanUser === "komuta") {
                     btn.disabled = false;
                     btn.innerText = "KAYIT TALEBİ GÖNDER";
                     return { ok: false, msg: "Geçerli bir okul numarası girin." };
                 }
+                if (!cleanEmail.includes("@") || cleanEmail === ADMIN_EMAIL) {
+                    btn.disabled = false;
+                    btn.innerText = "KAYIT TALEBİ GÖNDER";
+                    return { ok: false, msg: "Geçerli bir e-posta adresi girin." };
+                }
 
-                const email = cleanUser + AUTH_DOMAIN_SUFFIX;
-                const cred = await createUserWithEmailAndPassword(auth, email, pass);
-
+                const cred = await createUserWithEmailAndPassword(auth, cleanEmail, pass);
                 const now = new Date();
                 const t = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
 
@@ -2019,6 +2031,7 @@
                     uid: cred.user.uid,
                     name: name.slice(0, 60),
                     user: cleanUser,
+                    email: cleanEmail.slice(0, 80),
                     status: "pending",
                     time: t,
                     bestScore: 0,
@@ -2036,7 +2049,7 @@
                 await signOut(auth);
                 btn.disabled = false;
                 btn.innerText = "KAYIT TALEBİ GÖNDER";
-                return { ok: true, msg: "Kayıt talebiniz oluşturuldu. Yönetici onayından sonra giriş yapabilirsiniz." };
+                return { ok: true, msg: "Kayıt talebiniz oluşturuldu. Yönetici onayından sonra e-posta adresiniz ve şifrenizle giriş yapabilirsiniz." };
             } catch (e) {
                 try { await signOut(auth); } catch (_) {}
                 btn.disabled = false;
@@ -2045,56 +2058,58 @@
             }
         };
 
-        // ŞİFRE SIFIRLAMA TALEBİ
-        window.cloudRequestPasswordReset = async function(user) {
-            const cleanUser = user.replace(/[^a-z0-9_-]/g, "").slice(0, 20);
-            const now = new Date();
-            const t = now.toLocaleDateString("tr-TR") + " " + now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
-            await addDoc(collection(db, "feedbacks"), {
-                type: "password_reset",
-                senderName: "ŞİFRE SIFIRLAMA TALEBİ",
-                senderUser: cleanUser,
-                message: `Okul No: ${cleanUser} şifresini unuttuğunu bildirdi. Yeni şifre tanımlaması için kayıt sıfırlama talep ediyor.`,
-                adminReply: "",
-                time: t,
-                createdAt: Date.now()
-            });
+        // GERÇEK E-POSTA İLE ŞİFRE SIFIRLAMA BAĞLANTISI
+        window.cloudRequestPasswordReset = async function(emailInput) {
+            const cleanEmail = emailInput.trim().toLowerCase();
+            if (!cleanEmail.includes("@")) {
+                throw new Error("Şifre sıfırlama bağlantısı için kayıtlı e-posta adresinizi yazın.");
+            }
+            auth.languageCode = "tr";
+            await sendPasswordResetEmail(auth, cleanEmail);
         };
 
-        // GİRİŞ
-        window.cloudLogin = async function(user, pass) {
-            const cleanUser = user.replace(/[^a-z0-9_-]/g, "").slice(0, 20);
-            if (!cleanUser || cleanUser === "komuta") {
-                return { ok: false, msg: "Geçerli bir okul numarası girin." };
+        // GİRİŞ (GERÇEK E-POSTA VEYA ESKİ SANAL E-POSTA DESTEKLİ)
+        window.cloudLogin = async function(loginIdentifier, pass) {
+            const cleanInput = loginIdentifier.trim().toLowerCase();
+            if (!cleanInput || cleanInput === "komuta" || cleanInput === ADMIN_EMAIL) {
+                return { ok: false, msg: "Geçerli bir e-posta adresi girin." };
             }
 
             const btn = document.getElementById("btn-login-submit");
             btn.disabled = true;
             btn.innerText = "DOĞRULANIYOR...";
             try {
-                const email = cleanUser + AUTH_DOMAIN_SUFFIX;
-                await signInWithEmailAndPassword(auth, email, pass);
+                const emailToTry = cleanInput.includes("@") ? cleanInput : (cleanInput + AUTH_DOMAIN_SUFFIX);
+                const cred = await signInWithEmailAndPassword(auth, emailToTry, pass);
 
-                const snap = await getDoc(doc(db, "cadets", cleanUser));
+                let cadetData = null;
+                if (!cleanInput.includes("@")) {
+                    const snap = await getDoc(doc(db, "cadets", cleanInput));
+                    if (snap.exists()) cadetData = snap.data();
+                } else {
+                    const q = query(collection(db, "cadets"), where("uid", "==", cred.user.uid));
+                    const qSnap = await getDocs(q);
+                    qSnap.forEach((d) => { cadetData = d.data(); });
+                }
+
                 btn.disabled = false;
                 btn.innerText = "SİSTEME GİRİŞ YAP";
 
-                if (!snap.exists()) {
+                if (!cadetData) {
                     await signOut(auth);
                     return { ok: false, msg: "Öğrenci profil kaydı bulunamadı." };
                 }
 
-                const data = snap.data();
-                if (data.status === "frozen") {
+                if (cadetData.status === "frozen") {
                     await signOut(auth);
                     return { ok: false, msg: "Hesabınız yönetici tarafından geçici olarak dondurulmuştur." };
                 }
-                if (data.status !== "approved") {
+                if (cadetData.status !== "approved") {
                     await signOut(auth);
                     return { ok: false, msg: "Hesabınız henüz yönetici tarafından onaylanmadı." };
                 }
 
-                return { ok: true, cadet: data };
+                return { ok: true, cadet: cadetData };
             } catch (e) {
                 btn.disabled = false;
                 btn.innerText = "SİSTEME GİRİŞ YAP";
@@ -2106,13 +2121,13 @@
             return new Promise((resolve) => {
                 const unsub = onAuthStateChanged(auth, async (fbUser) => {
                     unsub();
-                    if (!fbUser || fbUser.email !== (user + AUTH_DOMAIN_SUFFIX)) {
+                    if (!fbUser || fbUser.email === ADMIN_EMAIL) {
                         resolve(null);
                         return;
                     }
                     try {
                         const snap = await getDoc(doc(db, "cadets", user));
-                        if (snap.exists() && snap.data().status === "approved") {
+                        if (snap.exists() && snap.data().uid === fbUser.uid && snap.data().status === "approved") {
                             resolve(snap.data());
                             return;
                         }
@@ -2124,8 +2139,8 @@
 
         window.cloudSyncStudentProfile = async function(user, name, payload) {
             if (!user || !auth.currentUser) return;
-            const safeScore = Math.max(0, Math.floor(Number(payload.bestScore) || 0));
-            const safeMods = Math.max(0, Math.floor(Number(payload.completedCount) || 0));
+            const safeScore = Math.min(100, Math.max(0, Math.floor(Number(payload.bestScore) || 0)));
+            const safeMods = Math.min(7, Math.max(0, Math.floor(Number(payload.completedCount) || 0)));
             try {
                 await updateDoc(doc(db, "cadets", user), {
                     bestScore: safeScore,
@@ -2223,8 +2238,8 @@
                 await setDoc(doc(db, "leaderboard", user), {
                     name: String(cadet.name || "").slice(0, 60),
                     user: String(cadet.user).slice(0, 20),
-                    bestScore: Math.floor(Number(cadet.bestScore) || 0),
-                    completedCount: Math.floor(Number(cadet.completedCount) || 0),
+                    bestScore: Math.min(100, Math.floor(Number(cadet.bestScore) || 0)),
+                    completedCount: Math.min(7, Math.floor(Number(cadet.completedCount) || 0)),
                     updatedAt: Date.now()
                 }, { merge: true });
             }
@@ -2309,10 +2324,12 @@
         };
 
         window.cloudSendFeedback = async function(senderName, senderUser, message) {
+            if (!auth.currentUser) throw new Error("Oturum kapalı");
             const now = new Date();
             const t = now.toLocaleDateString("tr-TR") + " " + now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
             await addDoc(collection(db, "feedbacks"), {
                 type: "feedback",
+                senderUid: auth.currentUser.uid,
                 senderName: senderName.slice(0, 60),
                 senderUser: senderUser.slice(0, 20),
                 message: message.slice(0, 500),
@@ -2575,7 +2592,7 @@
             { id: "base_7", mod: 3, q: "1 Deniz Mili (NM) kaç metredir?", opts: ["A) 1.000 metre", "B) 1.500 metre", "C) 1.852 metre", "D) 2.000 metre"], ans: 2, exp: "Uluslararası standartlara göre 1 Deniz Mili tam 1.852 metredir." }
         ];
 
-        // ================= KULLANICI BAZLI VERİ İZOLASYONU (ÇOKLU HESAP GÜVENLİĞİ) =================
+        // ================= KULLANICI BAZLI VERİ İZOLASYONU =================
         let currentUser = null;
         let currentScreenId = 'screen-home';
         let completedModules = [];
@@ -2916,7 +2933,7 @@
                     if (Number.isInteger(verified.lastLesson) && verified.lastLesson >= 0) lastLessonIdx = verified.lastLesson;
                     if (safeNum(verified.streak) > userStreak) userStreak = safeNum(verified.streak);
                     saveLocalUserState();
-                    enterApp(savedUser, true);
+                    enterApp({ ...savedUser, uid: verified.uid || '' }, true);
                 } else {
                     localStorage.removeItem('tp_saved_session');
                 }
@@ -2971,15 +2988,15 @@
         async function handleForgotPassword() {
             playFeedback('tap');
             const u = document.getElementById('login-user').value.trim().toLowerCase();
-            if (!u) {
-                showAuthMsg('Önce yukarıdaki kutuya okul numaranızı yazın, ardından Şifremi Unuttum butonuna basın.');
+            if (!u || !u.includes('@')) {
+                showAuthMsg('Şifre sıfırlama bağlantısı almak için yukarıdaki kutuya kayıtlı e-posta adresinizi yazın.');
                 return;
             }
             try {
                 await window.cloudRequestPasswordReset(u);
-                showAuthMsg('Şifre sıfırlama talebiniz yönetici paneline iletildi. Yönetici onayladığında yeni şifrenizle kayıt olabilirsiniz.', true);
+                showAuthMsg('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.', true);
             } catch (e) {
-                showAuthMsg('Talep gönderilemedi: ' + (e.code || e.message));
+                showAuthMsg(e.message || ('Hata: ' + (e.code || 'Gönderilemedi')));
             }
         }
 
@@ -2987,14 +3004,17 @@
             playFeedback('tap');
             const name = document.getElementById('reg-name').value.trim();
             const user = document.getElementById('reg-user').value.trim().toLowerCase();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
             const pass = document.getElementById('reg-pass').value.trim();
-            if (!name || !user || !pass) return showAuthMsg('Lütfen tüm alanları doldurun.');
+            if (!name || !user || !email || !pass) return showAuthMsg('Lütfen tüm alanları doldurun.');
+            if (!email.includes('@')) return showAuthMsg('Geçerli bir e-posta adresi girin.');
             if (pass.length < 6) return showAuthMsg('Şifre en az 6 karakter olmalıdır.');
 
-            const res = await window.cloudRegister(name, user, pass);
+            const res = await window.cloudRegister(name, user, email, pass);
             if (res.ok) {
                 document.getElementById('reg-name').value = '';
                 document.getElementById('reg-user').value = '';
+                document.getElementById('reg-email').value = '';
                 document.getElementById('reg-pass').value = '';
             }
             showAuthMsg(res.msg, res.ok);
@@ -3005,7 +3025,7 @@
             const u = document.getElementById('login-user').value.trim().toLowerCase();
             const p = document.getElementById('login-pass').value.trim();
             const remember = document.getElementById('remember-me').checked;
-            if (!u || !p) return showAuthMsg('Okul numarası ve şifre girin.');
+            if (!u || !p) return showAuthMsg('E-posta adresi ve şifre girin.');
 
             const res = await window.cloudLogin(u, p);
             if (!res.ok) return showAuthMsg(res.msg, false);
@@ -3017,7 +3037,7 @@
             if (Array.isArray(res.cadet.examHistory) && res.cadet.examHistory.length > examHistory.length) examHistory = res.cadet.examHistory;
             if (Number.isInteger(res.cadet.lastLesson) && res.cadet.lastLesson >= 0) lastLessonIdx = res.cadet.lastLesson;
 
-            const sessionObj = { name: res.cadet.name, user: res.cadet.user, role: 'ÖĞRENCİ // AKTİF', isAdmin: false };
+            const sessionObj = { uid: res.cadet.uid || '', name: res.cadet.name, user: res.cadet.user, role: 'ÖĞRENCİ // AKTİF', isAdmin: false };
             if (remember) localStorage.setItem('tp_saved_session', JSON.stringify(sessionObj));
             else localStorage.removeItem('tp_saved_session');
             enterApp(sessionObj);
@@ -3061,7 +3081,7 @@
                 renderWrongBanner();
                 renderProfileExtras();
                 if (window.startStudentAccountGuard) window.startStudentAccountGuard(currentUser.user);
-                if (window.startStudentFeedbackListener) window.startStudentFeedbackListener(currentUser.user);
+                if (window.startStudentFeedbackListener && currentUser.uid) window.startStudentFeedbackListener(currentUser.uid);
                 if (!silent) syncAllUserProgress();
                 openScreen('screen-home', 'TAKTİK PUSULA', 'forward', true);
             }
@@ -3385,7 +3405,7 @@
 
                 if (quizMode === 'general') {
                     examCount++;
-                    const earnedPoints = safeNum(qScore * 10);
+                    const earnedPoints = Math.min(100, safeNum(qScore * 10));
                     if (earnedPoints > bestScore) bestScore = earnedPoints;
                 }
                 updateDailyStreakAndBadges();
@@ -3565,7 +3585,7 @@
                     <div class="cadet-row">
                         <div>
                             <div style="font-size:13px; font-weight:800;">${esc(String(c.name || '').toUpperCase())}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">Okul No: ${esc(c.user)} • Başvuru: ${esc(c.time)}</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${esc(c.email || '')} • ${esc(c.time)}</div>
                         </div>
                         <div style="display:flex; gap:6px;">
                             <button class="btn-mini-gold" data-action="approve-cadet" data-id="${esc(c.user)}">ONAYLA</button>
@@ -3610,9 +3630,7 @@
             playFeedback('correct');
             const list = (window.getCloudCadets ? window.getCloudCadets() : []).filter(c => c.status === 'pending');
             if (list.length === 0) return alert('Onay bekleyen öğrenci yok.');
-            for (const c of list) {
-                await window.cloudApproveCadet(c.user);
-            }
+            for (const c of list) await window.cloudApproveCadet(c.user);
             alert(`${list.length} öğrenci toplu olarak onaylandı!`);
         }
 
@@ -3646,7 +3664,6 @@
                 : `<div class="content-box" style="padding:10px 12px;">${logs.map(l => `<div style="font-size:11px; border-bottom:1px solid var(--border-subtle); padding:5px 0;"><strong>${esc(l.time)}:</strong> ${esc(l.action)}</div>`).join('')}</div>`;
         };
 
-        // DERS KARTI EKLEME & DÜZENLEME
         window.renderAdminLessonCards = function() {
             const cList = window.getCloudLessonCards ? window.getCloudLessonCards() : [];
             const countEl = document.getElementById('cloud-cards-count');
@@ -3709,10 +3726,7 @@
             const specsRaw = document.getElementById('new-card-specs').value.trim();
             const bulletsRaw = document.getElementById('new-card-bullets').value.trim();
 
-            if (!title || (!text && !specsRaw && !bulletsRaw)) {
-                alert('Lütfen en az alt başlık ve açıklama/özellik girin.');
-                return;
-            }
+            if (!title || (!text && !specsRaw && !bulletsRaw)) { alert('Lütfen en az alt başlık ve açıklama/özellik girin.'); return; }
 
             const specs = specsRaw ? specsRaw.split('\n').map(line => {
                 const parts = line.split(':');
@@ -3731,9 +3745,7 @@
                     alert('Yeni bilgi kartı ilgili modüle canlı olarak eklendi!');
                 }
                 resetLessonCardForm();
-            } catch (e) {
-                alert('Hata detayı: ' + (e.code || e.message));
-            }
+            } catch (e) { alert('Hata detayı: ' + (e.code || e.message)); }
         }
 
         async function removeCloudLessonCard(id) {
@@ -3741,7 +3753,6 @@
             try { await window.cloudDeleteLessonCard(id); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
         }
 
-        // SORU EKLEME, DÜZENLEME & TOPLU YÜKLEME
         let parsedBulkQuestions = [];
 
         function previewBulkQuestions() {
@@ -3917,7 +3928,7 @@
             box.innerHTML = fList.length === 0
                 ? '<div class="content-box"><p style="margin:0; font-size:12px;">Gelen öğrenci bildirimi bulunmuyor.</p></div>'
                 : fList.map(f => `
-                    <div class="cadet-row" style="flex-direction:column; align-items:stretch; ${f.type === 'password_reset' ? 'border-color:var(--gold);' : ''}">
+                    <div class="cadet-row" style="flex-direction:column; align-items:stretch;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                             <div>
                                 <div style="font-size:12px; font-weight:800;">${esc(f.senderName)} (${esc(f.senderUser)}) • ${esc(f.time || '')}</div>
@@ -3999,30 +4010,9 @@
             catch (e) { alert('Hata detayı: ' + (e.code || e.message)); }
         }
 
-        // ================= ÇEVRİMDIŞI KULLANIM (INLINE SERVICE WORKER) =================
+        // ================= GERÇEK SERVICE WORKER KAYDI (sw.js) =================
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-            const swCode = `
-                const CACHE_NAME = 'taktik-pusula-v3';
-                self.addEventListener('install', e => {
-                    e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
-                    self.skipWaiting();
-                });
-                self.addEventListener('activate', e => {
-                    e.waitUntil(self.clients.claim());
-                });
-                self.addEventListener('fetch', e => {
-                    if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-                    e.respondWith(
-                        fetch(e.request).then(res => {
-                            const copy = res.clone();
-                            caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
-                            return res;
-                        }).catch(() => caches.match(e.request))
-                    );
-                });
-            `;
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
     </script>
 
