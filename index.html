@@ -1153,7 +1153,7 @@
 
             <div class="section-heading">KOMUTA VE EĞİTİM MODÜLLERİ</div>
 
-            <!-- 8 Kutu (7 Eğitim Modülü + 1 Dinamik Deneme Sınavı) -->
+            <!-- 8 Kutu -->
             <div class="modules-grid">
                 <div class="mod-card stagger-item stagger-1" onclick="openLesson(0)">
                     <div class="mod-left">
@@ -1542,23 +1542,23 @@
         }
 
         let cloudCadets = [];
+        let cloudLeaderboard = [];
         let cloudQuestions = [];
         let cloudFeedbacks = [];
         let cloudLessonCards = [];
         let loginFailCount = 0;
         let lockUntil = 0;
 
-        // 1. CANLI ÖĞRENCİ VE LİDERLİK TABLOSU DİNLEYİCİSİ
-        onSnapshot(collection(db, "cadets"), (snapshot) => {
-            cloudCadets = [];
+        // 1. HERKESE AÇIK LİDERLİK TABLOSU DİNLEYİCİSİ (ŞİFRE ÖZETİ İÇERMEZ)
+        onSnapshot(collection(db, "leaderboard"), (snapshot) => {
+            cloudLeaderboard = [];
             snapshot.forEach((docSnap) => {
-                cloudCadets.push(docSnap.data());
+                cloudLeaderboard.push(docSnap.data());
             });
             const dot = document.getElementById("cloud-dot");
             const statusText = document.getElementById("cloud-status-text");
             if (dot) dot.style.backgroundColor = "#16a34a";
             if (statusText) statusText.innerText = "BULUT SİSTEMİ AKTİF // GÜVENLİ BAĞLANTI";
-            if (window.renderAdmin) window.renderAdmin();
             if (window.renderLeaderboard) window.renderLeaderboard();
         }, () => {
             const dot = document.getElementById("cloud-dot");
@@ -1603,26 +1603,21 @@
             if (window.renderAdminLessonCards) window.renderAdminLessonCards();
         });
 
-        // 5. ÖĞRENCİ BİLDİRİMLERİ DİNLEYİCİSİ + DOĞRUDAN OKUMA (HATA GÖSTERİMLİ)
+        // 5. YÖNETİCİ ÖZEL DİNLEYİCİLERİ (SADECE YÖNETİCİ GİRİŞİNDE ÇALIŞIR)
+        let unsubCadets = null;
         let unsubFeedbacks = null;
         let feedbackFetchError = "";
 
-        window.fetchFeedbacksDirect = async function() {
-            feedbackFetchError = "";
-            try {
-                const snap = await getDocs(collection(db, "feedbacks"));
-                cloudFeedbacks = [];
-                snap.forEach((docSnap) => {
-                    cloudFeedbacks.push({ id: docSnap.id, ...docSnap.data() });
+        window.startAdminListeners = function() {
+            if (unsubCadets) unsubCadets();
+            unsubCadets = onSnapshot(collection(db, "cadets"), (snapshot) => {
+                cloudCadets = [];
+                snapshot.forEach((docSnap) => {
+                    cloudCadets.push(docSnap.data());
                 });
-                cloudFeedbacks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            } catch (err) {
-                feedbackFetchError = (err.code || err.message || "Okuma yetkisi hatası");
-            }
-            if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
-        };
+                if (window.renderAdmin) window.renderAdmin();
+            }, () => {});
 
-        window.startAdminFeedbackListener = function() {
             if (unsubFeedbacks) unsubFeedbacks();
             feedbackFetchError = "";
             window.fetchFeedbacksDirect();
@@ -1640,6 +1635,21 @@
             });
         };
 
+        window.fetchFeedbacksDirect = async function() {
+            feedbackFetchError = "";
+            try {
+                const snap = await getDocs(collection(db, "feedbacks"));
+                cloudFeedbacks = [];
+                snap.forEach((docSnap) => {
+                    cloudFeedbacks.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                cloudFeedbacks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } catch (err) {
+                feedbackFetchError = (err.code || err.message || "Okuma yetkisi hatası");
+            }
+            if (window.renderAdminFeedbacks) window.renderAdminFeedbacks();
+        };
+
         window.getFeedbackError = () => feedbackFetchError;
 
         // KAYIT FONKSİYONU
@@ -1648,7 +1658,13 @@
             btn.disabled = true;
             btn.innerText = "GÖNDERİLİYOR...";
             try {
-                const ref = doc(db, "cadets", user);
+                const cleanUser = user.replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+                if (!cleanUser) {
+                    btn.disabled = false;
+                    btn.innerText = "KAYIT TALEBİ GÖNDER";
+                    return { ok: false, msg: "Okul numarası yalnızca harf ve rakam içerebilir." };
+                }
+                const ref = doc(db, "cadets", cleanUser);
                 const existing = await getDoc(ref);
                 if (existing.exists()) {
                     btn.disabled = false;
@@ -1661,7 +1677,7 @@
 
                 await setDoc(ref, {
                     name: name.slice(0, 60),
-                    user: user.slice(0, 20),
+                    user: cleanUser,
                     passHash: passHash,
                     status: "pending",
                     time: t,
@@ -1686,12 +1702,15 @@
                 const sec = Math.ceil((lockUntil - Date.now()) / 1000);
                 return { ok: false, msg: `Çok fazla hatalı deneme! ${sec} saniye bekleyin.` };
             }
+            const cleanUser = user.replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+            if (!cleanUser) return { ok: false, msg: "Geçerli bir okul numarası girin." };
+
             const btn = document.getElementById("btn-login-submit");
             btn.disabled = true;
             btn.innerText = "DOĞRULANIYOR...";
             try {
-                const ref = doc(db, "cadets", user);
-                const snap = await getDoc(ref);        
+                const ref = doc(db, "cadets", cleanUser);
+                const snap = await getDoc(ref);
                 const passHash = await hashPassword(pass);
 
                 btn.disabled = false;
@@ -1731,14 +1750,25 @@
             return null;
         };
 
-        window.cloudSyncStudentStats = async function(user, score, modCount) {
+        window.cloudSyncStudentStats = async function(user, name, score, modCount) {
             if (!user) return;
+            const safeScore = Math.max(0, Math.floor(Number(score) || 0));
+            const safeMods = Math.max(0, Math.floor(Number(modCount) || 0));
             try {
                 await updateDoc(doc(db, "cadets", user), {
-                    bestScore: score,
-                    completedCount: modCount,
+                    bestScore: safeScore,
+                    completedCount: safeMods,
                     lastActive: Date.now()
                 });
+            } catch (e) {}
+            try {
+                await setDoc(doc(db, "leaderboard", user), {
+                    name: String(name || "").slice(0, 60),
+                    user: String(user).slice(0, 20),
+                    bestScore: safeScore,
+                    completedCount: safeMods,
+                    updatedAt: Date.now()
+                }, { merge: true });
             } catch (e) {}
         };
 
@@ -1757,7 +1787,7 @@
                     btn.disabled = false;
                     btn.innerText = "YÖNETİCİ PANELİNE GİR";
                 }
-                window.startAdminFeedbackListener();
+                window.startAdminListeners();
                 return true;
             } catch (e) {
                 loginFailCount++;
@@ -1779,25 +1809,36 @@
         };
 
         window.cloudSignOutAdmin = async function() {
-            if (unsubFeedbacks) {
-                unsubFeedbacks();
-                unsubFeedbacks = null;
-            }
+            if (unsubCadets) { unsubCadets(); unsubCadets = null; }
+            if (unsubFeedbacks) { unsubFeedbacks(); unsubFeedbacks = null; }
+            cloudCadets = [];
             cloudFeedbacks = [];
             try { await signOut(auth); } catch (e) {}
         };
 
         window.getCloudCadets = () => cloudCadets;
+        window.getCloudLeaderboard = () => cloudLeaderboard;
         window.getCloudQuestions = () => cloudQuestions;
         window.getCloudFeedbacks = () => cloudFeedbacks;
         window.getCloudLessonCards = () => cloudLessonCards;
 
         window.cloudApproveCadet = async function(user) {
+            const cadet = cloudCadets.find(c => c.user === user);
             await updateDoc(doc(db, "cadets", user), { status: "approved" });
+            if (cadet) {
+                await setDoc(doc(db, "leaderboard", user), {
+                    name: String(cadet.name || "").slice(0, 60),
+                    user: String(cadet.user).slice(0, 20),
+                    bestScore: Math.floor(Number(cadet.bestScore) || 0),
+                    completedCount: Math.floor(Number(cadet.completedCount) || 0),
+                    updatedAt: Date.now()
+                }, { merge: true });
+            }
         };
 
         window.cloudDeleteCadet = async function(user) {
             await deleteDoc(doc(db, "cadets", user));
+            try { await deleteDoc(doc(db, "leaderboard", user)); } catch (e) {}
         };
 
         window.cloudPublishNotice = async function(txt) {
@@ -1850,6 +1891,7 @@
     <!-- ================= UYGULAMA MANTIĞI & KARTLI MODÜL MİMARİSİ ================= -->
     <script>
         const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
+        const safeNum = (n) => Math.max(0, Math.floor(Number(n) || 0));
 
         const lessons = [
             {
@@ -2128,8 +2170,8 @@
         let currentUser = null;
         let currentScreenId = 'screen-home';
         let completedModules = JSON.parse(localStorage.getItem('tp_completed_mods') || '[]');
-        let bestScore = parseInt(localStorage.getItem('tp_best_score') || '0');
-        let examCount = parseInt(localStorage.getItem('tp_exam_count') || '0');
+        let bestScore = safeNum(localStorage.getItem('tp_best_score'));
+        let examCount = safeNum(localStorage.getItem('tp_exam_count'));
 
         function setMetaThemeColor(hex) {
             const meta = document.getElementById('meta-theme-color');
@@ -2156,8 +2198,8 @@
 
             if (savedUser && savedUser.user && window.cloudVerifySavedSession) {
                 const verified = await window.cloudVerifySavedSession(savedUser.user);
-                if (verified && verified.bestScore > bestScore) {
-                    bestScore = verified.bestScore;
+                if (verified && safeNum(verified.bestScore) > bestScore) {
+                    bestScore = safeNum(verified.bestScore);
                     localStorage.setItem('tp_best_score', bestScore);
                     updateProgressUI();
                 }
@@ -2242,8 +2284,8 @@
             const res = await window.cloudLogin(u, p);
             if (!res.ok) return showAuthMsg(res.msg, false);
 
-            if (res.cadet.bestScore && res.cadet.bestScore > bestScore) {
-                bestScore = res.cadet.bestScore;
+            if (safeNum(res.cadet.bestScore) > bestScore) {
+                bestScore = safeNum(res.cadet.bestScore);
                 localStorage.setItem('tp_best_score', bestScore);
             }
 
@@ -2289,7 +2331,7 @@
                 document.getElementById('prof-initials').innerText = currentUser.name.substring(0, 2).toUpperCase();
 
                 updateProgressUI();
-                if (!silent) window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
+                if (!silent) window.cloudSyncStudentStats(currentUser.user, currentUser.name, bestScore, completedModules.length);
                 openScreen('screen-home', 'TAKTİK PUSULA', 'forward', true);
             }
         }
@@ -2414,24 +2456,24 @@
             }
             updateProgressUI();
             if (currentUser && !currentUser.isAdmin) {
-                window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
+                window.cloudSyncStudentStats(currentUser.user, currentUser.name, bestScore, completedModules.length);
             }
             goBackHome();
         }
 
         function updateProgressUI() {
-            const count = completedModules.length;
+            const count = safeNum(completedModules.length);
             const totalMods = lessons.length;
             const pct = Math.round((count / totalMods) * 100);
             document.getElementById('prog-pct').innerText = pct + '%';
             document.getElementById('prog-bar').style.width = pct + '%';
             document.getElementById('prog-text').innerText = `${count} / ${totalMods} MODÜL TAMAMLANDI`;
             document.getElementById('st-mods').innerText = `${count} / ${totalMods} MODÜL (${pct}%)`;
-            document.getElementById('st-score').innerText = `${bestScore} PUAN`;
-            document.getElementById('st-exams').innerText = examCount;
+            document.getElementById('st-score').innerText = `${safeNum(bestScore)} PUAN`;
+            document.getElementById('st-exams').innerText = safeNum(examCount);
         }
 
-        // ================= LİDERLİK TABLOSU =================
+        // ================= LİDERLİK TABLOSU (ŞİFRE ÖZETİ OLMADAN) =================
         function openLeaderboard() {
             playFeedback('tap');
             renderLeaderboard();
@@ -2441,9 +2483,8 @@
         window.renderLeaderboard = function() {
             const container = document.getElementById('leaderboard-list');
             if (!container) return;
-            const list = (window.getCloudCadets ? window.getCloudCadets() : [])
-                .filter(c => c.status === 'approved')
-                .sort((a, b) => ((b.bestScore || 0) - (a.bestScore || 0)) || ((b.completedCount || 0) - (a.completedCount || 0)));
+            const list = [...(window.getCloudLeaderboard ? window.getCloudLeaderboard() : [])]
+                .sort((a, b) => (safeNum(b.bestScore) - safeNum(a.bestScore)) || (safeNum(b.completedCount) - safeNum(a.completedCount)));
 
             if (list.length === 0) {
                 container.innerHTML = '<div class="content-box"><p style="margin:0; font-size:12px;">Henüz sıralamaya giren onaylı öğrenci bulunmuyor.</p></div>';
@@ -2455,11 +2496,11 @@
                     <div style="display:flex; align-items:center; gap:10px;">
                         <div class="rank-badge ${idx < 3 ? 'top-rank' : ''}">${idx + 1}</div>
                         <div>
-                            <div style="font-size:13px; font-weight:800;">${esc(c.name.toUpperCase())}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${c.completedCount || 0}/${lessons.length} Modül</div>
+                            <div style="font-size:13px; font-weight:800;">${esc(String(c.name || '').toUpperCase())}</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${safeNum(c.completedCount)}/${lessons.length} Modül</div>
                         </div>
                     </div>
-                    <div style="font-family:'Anton',sans-serif; font-size:18px; color:var(--gold);">${c.bestScore || 0} PUAN</div>
+                    <div style="font-family:'Anton',sans-serif; font-size:18px; color:var(--gold);">${safeNum(c.bestScore)} PUAN</div>
                 </div>
             `).join('');
         };
@@ -2497,21 +2538,21 @@
             if (qIdx >= totalQ) {
                 clearInterval(timerInt);
                 examCount++;
-                const earnedPoints = qScore * 10;
+                const earnedPoints = safeNum(qScore * 10);
                 if (earnedPoints > bestScore) bestScore = earnedPoints;
                 localStorage.setItem('tp_best_score', bestScore);
                 localStorage.setItem('tp_exam_count', examCount);
                 updateProgressUI();
 
                 if (currentUser && !currentUser.isAdmin) {
-                    window.cloudSyncStudentStats(currentUser.user, bestScore, completedModules.length);
+                    window.cloudSyncStudentStats(currentUser.user, currentUser.name, bestScore, completedModules.length);
                 }
 
                 box.innerHTML = `
                     <div class="question-box stagger-item stagger-1" style="text-align:center;">
                         <div class="q-label">DEĞERLENDİRME SONUCU</div>
-                        <div style="font-family:'Anton',sans-serif; font-size:36px; color:var(--navy-deep); margin:10px 0;">${qScore} / ${totalQ} DOĞRU</div>
-                        <p style="font-size:13px; color:var(--text-secondary);">Kazanılan Puan: <strong>${earnedPoints} PUAN</strong> (En Yüksek: ${bestScore} Puan)</p>
+                        <div style="font-family:'Anton',sans-serif; font-size:36px; color:var(--navy-deep); margin:10px 0;">${safeNum(qScore)} / ${totalQ} DOĞRU</div>
+                        <p style="font-size:13px; color:var(--text-secondary);">Kazanılan Puan: <strong>${earnedPoints} PUAN</strong> (En Yüksek: ${safeNum(bestScore)} Puan)</p>
                     </div>
                     <button class="btn-primary stagger-item stagger-2" onclick="startQuiz()">SINAVI TEKRAR BAŞLAT</button>
                     <button class="btn-outline stagger-item stagger-3" onclick="goBackHome()">ANA MENÜYE DÖN</button>
@@ -2579,7 +2620,20 @@
             }
         }
 
-        // ================= CANLI YÖNETİCİ PANELİ =================
+        // ================= CANLI YÖNETİCİ PANELİ (GÜVENLİ EVENT DELEGATION) =================
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (!id) return;
+            if (action === 'approve-cadet') approveCadet(id);
+            else if (action === 'delete-cadet') deleteCadet(id);
+            else if (action === 'delete-card') removeCloudLessonCard(id);
+            else if (action === 'delete-q') removeCloudQuestion(id);
+            else if (action === 'delete-fb') removeFeedback(id);
+        });
+
         function switchAdminTab(tab) {
             playFeedback('tap');
             document.querySelectorAll('.admin-sub-tab').forEach(el => el.classList.remove('active'));
@@ -2614,12 +2668,12 @@
                 : pending.map(c => `
                     <div class="cadet-row">
                         <div>
-                            <div style="font-size:13px; font-weight:800;">${esc(c.name.toUpperCase())}</div>
+                            <div style="font-size:13px; font-weight:800;">${esc(String(c.name || '').toUpperCase())}</div>
                             <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">Okul Numarası: ${esc(c.user)} • Başvuru: ${esc(c.time)}</div>
                         </div>
                         <div style="display:flex; gap:6px;">
-                            <button class="btn-mini-gold" onclick="approveCadet('${esc(c.user)}')">ONAYLA</button>
-                            <button class="btn-mini-red" onclick="deleteCadet('${esc(c.user)}')">REDDET</button>
+                            <button class="btn-mini-gold" data-action="approve-cadet" data-id="${esc(c.user)}">ONAYLA</button>
+                            <button class="btn-mini-red" data-action="delete-cadet" data-id="${esc(c.user)}">REDDET</button>
                         </div>
                     </div>
                 `).join('');
@@ -2631,9 +2685,9 @@
                     <div class="cadet-row">
                         <div>
                             <div style="font-size:13px; font-weight:800;">${idx + 1}. ${esc(c.name)}</div>
-                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${c.completedCount || 0}/${lessons.length} Modül • ${c.bestScore || 0} Puan</div>
+                            <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${safeNum(c.completedCount)}/${lessons.length} Modül • ${safeNum(c.bestScore)} Puan</div>
                         </div>
-                        <button class="btn-mini-red" onclick="deleteCadet('${esc(c.user)}')">SİL</button>
+                        <button class="btn-mini-red" data-action="delete-cadet" data-id="${esc(c.user)}">SİL</button>
                     </div>
                 `).join('');
 
@@ -2667,7 +2721,7 @@
                             <div style="font-size:10px; font-weight:800; color:var(--gold);">${esc(modShortNames[item.modIdx] || 'MODÜL')} • ${esc(item.badge || '')}</div>
                             <div style="font-size:12.5px; font-weight:800;">${esc(item.title)}</div>
                         </div>
-                        <button class="btn-mini-red" onclick="removeCloudLessonCard('${esc(item.id)}')">SİL</button>
+                        <button class="btn-mini-red" data-action="delete-card" data-id="${esc(item.id)}">SİL</button>
                     </div>
                 `).join('');
         };
@@ -2738,7 +2792,7 @@
                             <div style="font-size:12.5px; font-weight:800;">${i + 1}. ${esc(item.q)}</div>
                             <div style="font-size:11px; font-weight:600; color:var(--gold);">Doğru: ${esc(item.opts[item.ans])}</div>
                         </div>
-                        <button class="btn-mini-red" onclick="removeCloudQuestion('${esc(item.id)}')">SİL</button>
+                        <button class="btn-mini-red" data-action="delete-q" data-id="${esc(item.id)}">SİL</button>
                     </div>
                 `).join('');
         };
@@ -2764,7 +2818,7 @@
                             <div style="font-size:12px; font-weight:800;">${esc(f.senderName)} (${esc(f.senderUser)}) • ${esc(f.time || '')}</div>
                             <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${esc(f.message)}</div>
                         </div>
-                        <button class="btn-mini-red" onclick="removeFeedback('${esc(f.id)}')">SİL</button>
+                        <button class="btn-mini-red" data-action="delete-fb" data-id="${esc(f.id)}">SİL</button>
                     </div>
                 `).join('');
         };
