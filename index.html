@@ -1210,7 +1210,7 @@
                 <button class="auth-tab" id="tab-admin" onclick="switchAuthTab('admin')">YÖNETİCİ</button>
             </div>
 
-            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU -->
+            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU (E-POSTADAKİ LİNKTEN GELİNCE OTOMATİK AÇILIR) -->
             <div id="form-reset-password" style="display:none;">
                 <div class="content-box" style="border-color:var(--gold); margin-bottom:14px;">
                     <h3>ŞİFRE YENİLEME DOĞRULANDI</h3>
@@ -1885,7 +1885,7 @@
         let cloudAuditLogs = [];
         let noticeHistory = [];
 
-        function updateNetworkStatusBadge() {
+                function updateNetworkStatusBadge() {
             const dot = document.getElementById("cloud-dot");
             const statusText = document.getElementById("cloud-status-text");
             if (!navigator.onLine) {
@@ -1918,6 +1918,7 @@
                 statusText.innerText = "ÇEVRİMDIŞI // GİRİŞ VE CANLI VERİ İNTERNET GEREKTİRİR";
             }
         });
+
 
         // 2. DUYURU & SINAV SAYACI
         onSnapshot(doc(db, "system", "notice"), (docSnap) => {
@@ -2201,12 +2202,7 @@
                             resolve(snap.data());
                             return;
                         }
-                    } catch (err) {
-                        if (!navigator.onLine || (err && (err.code === "unavailable" || err.code === "failed-precondition"))) {
-                            resolve({ __offline: true, uid: fbUser.uid });
-                            return;
-                        }
-                    }
+                    } catch (err) { if (!navigator.onLine || (err && (err.code === "unavailable" || err.code === "failed-precondition"))) { resolve({ __offline: true, uid: fbUser.uid }); return; } }
                     resolve(null);
                 });
             });
@@ -2568,8 +2564,8 @@
             { term: "İSKELE", def: "Kıçtan başa bakıldığında geminin sol tarafı (gece kırmızı seyir feneri)." },
             { term: "BORDA", def: "Geminin su kesiminden güverteye kadar olan dış yan yüzeyi." },
             { term: "ALABANDA", def: "Geminin iç yan duvarları ve dümenin sonuna kadar basılması komutu." },
-            { term: "LUMBOZ", def: "Gemilerde aydınlatma ve havalandırma amacıyla açılan yuvarlak pencere." },
-            { term: "LOMBOZ / KAPORTA", def: "Gemi bölmeleri arasındaki su geçirmez kapı ve geçiş açıklıkları." },
+            { term: "LUMBOZ (LOMBOZ)", def: "Gemilerde aydınlatma ve havalandırma amacıyla açılan yuvarlak pencere." },
+            { term: "KAPORTA", def: "Güverteler arasındaki geçiş açıklığı ve bu açıklığı kapatan kapak." },
             { term: "KNOT", def: "Saatte 1 deniz mili (1.852 metre) hıza karşılık gelen denizcilik sürat birimi." },
             { term: "GOMİNA", def: "1 deniz milinin onda birine eşit olan uzunluk birimi (185.2 metre)." },
             { term: "KULAÇ (FATHOM)", def: "1.83 metre (6 feet) uzunluğundaki derinlik ölçü birimi." },
@@ -3344,7 +3340,7 @@
             else if (currentScreenId !== 'screen-home') goBackHome();
         }
 
-        function clearLocalUserData(userObj) {
+                        function clearLocalUserData(userObj) {
             if (userObj && userObj.user) {
                 localStorage.removeItem(getUserStorageKey(userObj.user));
             }
@@ -3368,6 +3364,7 @@
             showAuthMsg('Güvenli çıkış yapıldı. Çevrimdışı modda yalnızca önceden açılan dersler görüntülenebilir.', true);
         }
 
+        
         window.forceLogoutFromGuard = logout;
 
         function triggerRadarScan() {
@@ -3654,6 +3651,15 @@
             }, 1000);
         }
 
+        function shuffleOptions(q) {
+            const items = q.opts.map((o, i) => ({ text: String(o).replace(/^\s*[A-D]\)\s*/, ''), correct: i === q.ans }));
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+            return { ...q, opts: items.map((it, i) => 'ABCD'[i] + ') ' + it.text), ans: items.findIndex(it => it.correct) };
+        }
+
         function renderQuestion() {
             const box = document.getElementById('quiz-container');
             const totalQ = activeSessionQuestions.length;
@@ -3699,8 +3705,8 @@
                 return;
             }
 
-            if (perQuestionTimer) secondsLeft = 30;
-            const q = activeSessionQuestions[qIdx];
+            if (perQuestionTimer) startQuizClock();
+            const q = shuffleOptions(activeSessionQuestions[qIdx]);
             const pct = Math.round(((qIdx + 1) / totalQ) * 100);
             box.innerHTML = `
                 <div class="quiz-top-meta">
@@ -3725,6 +3731,7 @@
                 btn.className = `opt-btn stagger-item stagger-${i + 2}`;
                 btn.innerHTML = `<span>${esc(opt)}</span><span></span>`;
                 btn.onclick = () => {
+                    if (perQuestionTimer) clearInterval(timerInt);
                     const mKey = String(q.mod !== undefined ? q.mod : 0);
                     if (!moduleResults[mKey]) moduleResults[mKey] = { correct: 0, total: 0 };
                     moduleResults[mKey].total++;
