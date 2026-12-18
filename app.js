@@ -249,6 +249,8 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
         let userStreak = 1;
         let lastStreakDate = '';
         let earnedBadges = [];
+        let studyMinutes = 0;
+        let studyTimerInt = null;
         let incomingResetOobCode = '';
 
         function getUserStorageKey(user) {
@@ -267,6 +269,7 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
             userStreak = safeNum(raw.userStreak) || 1;
             lastStreakDate = String(raw.lastStreakDate || '');
             earnedBadges = Array.isArray(raw.earnedBadges) ? raw.earnedBadges : [];
+            studyMinutes = safeNum(raw.studyMinutes);
         }
 
         function saveLocalUserState() {
@@ -281,7 +284,8 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
                 examHistory,
                 userStreak,
                 lastStreakDate,
-                earnedBadges
+                earnedBadges,
+                studyMinutes
             }));
         }
 
@@ -297,7 +301,8 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
                     examHistory,
                     streak: userStreak,
                     lastStreakDate,
-                    badges: earnedBadges
+                    badges: earnedBadges,
+                    studyMinutes
                 });
             }
         }
@@ -327,6 +332,28 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
             const elProf = document.getElementById('st-streak');
             if (elHome) elHome.innerText = `${userStreak} GÜN`;
             if (elProf) elProf.innerText = `${userStreak} GÜN`;
+        }
+
+        function formatStudyTime(mins) {
+            const m = safeNum(mins);
+            const h = Math.floor(m / 60);
+            const rem = m % 60;
+            if (h > 0) return `${h} sa ${rem} dk`;
+            return `${rem} dk`;
+        }
+
+        function startStudyTimer() {
+            if (studyTimerInt) clearInterval(studyTimerInt);
+            let sessionTick = 0;
+            studyTimerInt = setInterval(() => {
+                if (!currentUser || currentUser.isAdmin || document.hidden) return;
+                studyMinutes += 1;
+                sessionTick += 1;
+                const elProf = document.getElementById('st-study-time');
+                if (elProf) elProf.innerText = formatStudyTime(studyMinutes);
+                saveLocalUserState();
+                if (sessionTick % 5 === 0) syncAllUserProgress();
+            }, 60000);
         }
 
         function checkBadges() {
@@ -777,6 +804,9 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
 
                 updateDailyStreakAndBadges();
                 updateProgressUI();
+                const elStudy = document.getElementById('st-study-time');
+                if (elStudy) elStudy.innerText = formatStudyTime(studyMinutes);
+                startStudyTimer();
                 renderLastLessonBanner();
                 renderWrongBanner();
                 renderProfileExtras();
@@ -811,6 +841,7 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
             currentUser = null;
             localStorage.removeItem('tp_saved_session');
             clearInterval(timerInt);
+            clearInterval(studyTimerInt);
             document.getElementById('app-shell').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
             document.getElementById('login-pass').value = '';
@@ -1335,7 +1366,7 @@ const esc = (s) => (window.escapeHTML ? window.escapeHTML(s) : String(s || ""));
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                 <div>
                                     <div style="font-size:13px; font-weight:800;">${idx + 1}. ${esc(c.name)} ${isFrozen ? '<span style="color:#dc2626;">[DONDURULMUŞ]</span>' : ''}</div>
-                                    <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${safeNum(c.completedCount)}/${lessons.length} Modül • ${safeNum(c.bestScore)} Puan</div>
+                                    <div style="font-size:11px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${safeNum(c.completedCount)}/${lessons.length} Modül • ${safeNum(c.bestScore)} Puan • ${formatStudyTime(c.studyMinutes)}</div>
                                 </div>
                                 <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
                                     <button class="btn-mini-amber" data-action="edit-cadet" data-id="${esc(c.user)}">DÜZENLE</button>
