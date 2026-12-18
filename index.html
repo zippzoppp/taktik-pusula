@@ -1611,6 +1611,18 @@
                     <button class="btn-outline" id="btn-cancel-edit-card" style="display:none;" onclick="resetLessonCardForm()">DÜZENLEMEDEN VAZGEÇ</button>
                 </div>
 
+                <!-- TOPLU DERS KARTI / KONU ANLATIMI YÜKLEME -->
+                <div class="section-heading" style="margin-top:18px;">TOPLU KONU ANLATIMI YÜKLE (JSON)</div>
+                <div class="content-box">
+                    <p style="font-size:11px; margin-bottom:8px;">
+                        Birden fazla ders kartını tek seferde eklemek için JSON dizisini aşağıya yapıştır.
+                        (<strong>mod:</strong> 0=Atatürk, 1=Şehitler, 2=Akademi, 3=TEDE, 4=Bilgi Kitapçığı, 5=Gemiler, 6=Savunma)
+                    </p>
+                    <textarea id="bulk-lesson-input" class="form-input" placeholder='[{"mod":3,"tag":"ETİKET","title":"Başlık","desc":"Açıklama","specs":["Başlık: Değer"],"items":["Madde 1"]}]'></textarea>
+                    <button class="btn-outline" onclick="previewBulkLessons()">ÖNİZLEME OLUŞTUR</button>
+                    <div id="bulk-lesson-preview" style="margin-top:10px;"></div>
+                </div>
+
                 <div class="section-heading">EKLENEN CANLI MODÜL KARTLARI (<span id="cloud-cards-count">0</span>)</div>
                 <div id="adm-cards-list" style="margin-bottom:18px;"></div>
             </div>
@@ -4028,6 +4040,68 @@
         async function removeCloudLessonCard(id) {
             playFeedback('tap');
             try { await window.cloudDeleteLessonCard(id); } catch (e) { alert('Hata: ' + (e.code || e.message)); }
+        }
+
+        let parsedBulkLessons = [];
+
+        function previewBulkLessons() {
+            playFeedback('tap');
+            const raw = document.getElementById('bulk-lesson-input').value.trim();
+            const box = document.getElementById('bulk-lesson-preview');
+            parsedBulkLessons = [];
+            if (!raw) {
+                box.innerHTML = '<div style="font-size:12px; color:#dc2626;">Metin alanı boş.</div>';
+                return;
+            }
+            try {
+                const arr = JSON.parse(raw);
+                if (!Array.isArray(arr) || arr.length === 0) throw new Error('Dizi formatında değil.');
+                arr.forEach(item => {
+                    if (!item.title) return;
+                    const modIdx = safeNum(item.modIdx !== undefined ? item.modIdx : item.mod) % 7;
+                    const badge = String(item.badge || item.tag || 'EK BİLGİ').trim();
+                    const title = String(item.title || '').trim();
+                    const text = String(item.text || item.desc || '').trim();
+                    const specs = Array.isArray(item.specs) ? item.specs.map(s => {
+                        if (typeof s === 'object' && s !== null && s.k !== undefined) {
+                            return { k: String(s.k).trim(), v: String(s.v || '').trim() };
+                        }
+                        const parts = String(s).split(':');
+                        if (parts.length < 2) return null;
+                        return { k: parts[0].trim(), v: parts.slice(1).join(':').trim() };
+                    }).filter(Boolean) : [];
+                    const bullets = Array.isArray(item.bullets)
+                        ? item.bullets.map(b => String(b).trim()).filter(Boolean)
+                        : (Array.isArray(item.items) ? item.items.map(b => String(b).trim()).filter(Boolean) : []);
+                    parsedBulkLessons.push({ modIdx, badge, title, text, specs, bullets });
+                });
+            } catch (e) {
+                box.innerHTML = `<div style="font-size:12px; color:#dc2626;">JSON biçimi hatalı: ${esc(e.message)}</div>`;
+                return;
+            }
+
+            if (parsedBulkLessons.length === 0) {
+                box.innerHTML = '<div style="font-size:12px; color:#dc2626;">Geçerli formatta konu kartı bulunamadı.</div>';
+                return;
+            }
+            box.innerHTML = `
+                <div style="font-size:12px; font-weight:800; color:#16a34a; margin-bottom:6px;">${parsedBulkLessons.length} konu kartı hazırlandı:</div>
+                ${parsedBulkLessons.slice(0, 6).map((item, i) => `<div style="font-size:11px; margin-bottom:4px;">${i + 1}. [${esc(modShortNames[item.modIdx] || 'MODÜL')}] ${esc(item.title)}</div>`).join('')}
+                <button class="btn-gold" onclick="commitBulkLessons()">ONAYLA VE TÜMÜNÜ YÜKLE (${parsedBulkLessons.length})</button>
+            `;
+        }
+
+        async function commitBulkLessons() {
+            playFeedback('correct');
+            try {
+                for (const item of parsedBulkLessons) await window.cloudAddLessonCard(item);
+                document.getElementById('bulk-lesson-input').value = '';
+                document.getElementById('bulk-lesson-preview').innerHTML = '';
+                alert(`${parsedBulkLessons.length} konu anlatımı kartı başarıyla modüllere eklendi!`);
+                parsedBulkLessons = [];
+            } catch (e) {
+                alert('Yükleme hatası: ' + (e.code || e.message));
+            }
         }
 
         let parsedBulkQuestions = [];
