@@ -1,9 +1,12 @@
 // Taktik Pusula - Service Worker
 const CACHE_PREFIX = 'taktik-pusula-';
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const SHELL = [
   './',
   './index.html',
+  './styles.css',
+  './firebase.js',
+  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -25,6 +28,9 @@ function isAllowedSameOriginAsset(url) {
   const allowedPaths = [
     basePath,
     `${basePath}index.html`,
+    `${basePath}styles.css`,
+    `${basePath}firebase.js`,
+    `${basePath}app.js`,
     `${basePath}manifest.json`,
     `${basePath}icon-192.png`,
     `${basePath}icon-512.png`
