@@ -1,6 +1,6 @@
 // Taktik Pusula - Service Worker
 const CACHE_PREFIX = 'taktik-pusula-';
-const CACHE_NAME = `${CACHE_PREFIX}v5`;
+const CACHE_NAME = `${CACHE_PREFIX}v6`;
 const SHELL = [
   './',
   './index.html',
