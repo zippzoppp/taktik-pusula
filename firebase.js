@@ -479,6 +479,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
                     }
                 }
 
+                if (payload.studyMinutes !== undefined && payload.studyMinutes !== null) {
+                    const rawMin = Number(payload.studyMinutes);
+                    const existingMin = Number.isInteger(cadetData.studyMinutes) ? cadetData.studyMinutes : 0;
+                    if (Number.isFinite(rawMin)) {
+                        cadetUpdateData.studyMinutes = Math.max(existingMin, Math.min(500000, Math.floor(rawMin)));
+                    }
+                }
+
                 if (Array.isArray(payload.wrongIds)) {
                     cadetUpdateData.wrongIds = Array.from(
                         new Set(
