@@ -1359,7 +1359,7 @@
                         <div class="rank-badge ${idx < 3 ? 'top-rank' : ''}">${idx + 1}</div>
                         <div>
                             <div style="font-size:14px; font-weight:800;">${esc(c.name)}</div>
-                            <div style="font-size:13px; font-weight:600; color:var(--text-secondary);">No: ${esc(c.user)} • ${safeNum(c.completedCount)}/${lessons.length} Modül</div>
+                            <div style="font-size:13px; font-weight:600; color:var(--text-secondary);">${safeNum(c.completedCount)}/${lessons.length} Modül</div>
                         </div>
                     </div>
                     <div style="font-weight:800; font-size:18px; color:var(--accent-text); flex-shrink:0;">${safeNum(c.bestScore)} puan</div>
