@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" id="meta-theme-color" content="#0F1E36">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Taktik Pusula">
+    <title>Taktik Pusula</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="./montserrat.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <script>
+        // Kayıtlı temayı sayfa çizilmeden uygula
+        try {
+            if (localStorage.getItem('tp_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (_) {}
+    </script>
+</head>
+<body>
+
+    <!-- ================= 1. AÇILIŞ EKRANI (çizim ve zamanlama splash.js içindedir) ================= -->
+    <div id="splash-screen">
+        <canvas id="splash-canvas" role="img" aria-label="Taktik Pusula"></canvas>
+        <div class="mksn-footer splash-sign">
+            <span class="mksn-made">Made by</span>
+            <svg class="mksn-svg" viewBox="0 0 300 185" fill="none" aria-label="MKSN">
+                <path d="M22 15 V115 H108 L150 78 L192 115 H278 V15 H192 L150 52 L108 15 H55" stroke="currentColor" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter"/>
+                <text x="150" y="172" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="44" letter-spacing="18" text-anchor="middle">MKSN</text>
+            </svg>
+        </div>
+    </div>
+    <script src="./splash.js"></script>
+
+    <!-- ================= 2. GİRİŞ / KAYIT / YÖNETİCİ / UYGULAMA İÇİ ŞİFRE YENİLEME ================= -->
+    <div id="auth-screen">
+        <div class="auth-sky">
+            <canvas id="auth-canvas" role="img" aria-label="Taktik Pusula arması"></canvas>
+        </div>
+        <div class="auth-panel">
+            <h1 class="auth-title">Yönünü bul, rotanı çiz.</h1>
+
+            <div class="cloud-badge">
+                <span class="cloud-dot" id="cloud-dot"></span>
+                <span id="cloud-status-text">Bağlanıyor...</span>
+            </div>
+
+            <div class="auth-tabs" id="auth-tabs-bar">
+                <button class="auth-tab active" id="tab-login" type="button" onclick="switchAuthTab('login')">Giriş yap</button>
+                <button class="auth-tab" id="tab-register" type="button" onclick="switchAuthTab('register')">Kayıt ol</button>
+                <button class="auth-tab" id="tab-admin" type="button" onclick="switchAuthTab('admin')">Yönetici</button>
+            </div>
+
+            <!-- UYGULAMA İÇİ YENİ ŞİFRE BELİRLEME FORMU (E-POSTADAKİ LİNKTEN GELİNCE OTOMATİK AÇILIR) -->
+            <form id="form-reset-password" style="display:none;" onsubmit="event.preventDefault(); handleConfirmResetPassword();">
+                <div class="content-box" style="border-color:var(--accent); margin-bottom:14px;">
+                    <h3>Yeni şifreni belirle</h3>
+                    <p style="margin:0; font-size:14px;" id="reset-target-email">Hesabınız için yeni şifrenizi aşağıdan belirleyin.</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reset-new-pass1">Yeni şifre (en az 6 karakter)</label>
+                    <input type="password" id="reset-new-pass1" class="form-input" autocomplete="new-password" placeholder="Yeni şifrenizi yazın">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reset-new-pass2">Yeni şifre tekrar</label>
+                    <input type="password" id="reset-new-pass2" class="form-input" autocomplete="new-password" placeholder="Yeni şifrenizi tekrar yazın">
+                </div>
+                <button class="btn-gold" id="btn-confirm-reset" type="submit">Yeni şifreyi kaydet</button>
+                <button class="btn-outline" type="button" onclick="cancelResetMode()">Vazgeç</button>
+            </form>
+
+            <!-- GİRİŞ FORMU -->
+            <form id="form-login" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label class="form-label" for="login-user">E-posta adresi</label>
+                    <input type="text" id="login-user" class="form-input" placeholder="Kayıt olduğunuz e-posta adresi" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-pass">Şifre</label>
+                    <input type="password" id="login-pass" class="form-input" autocomplete="current-password" placeholder="••••••">
+                </div>
+                <div class="remember-row">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="remember-me" checked>
+                        <span>Beni hatırla</span>
+                    </label>
+                    <button type="button" class="link-btn" onclick="handleForgotPassword()">Şifremi unuttum</button>
+                </div>
+                <button class="btn-primary" id="btn-login-submit" type="submit">Giriş yap</button>
+            </form>
+
+            <!-- KAYIT FORMU -->
+            <form id="form-register" style="display:none;" onsubmit="event.preventDefault(); handleRegister();">
+                <div class="form-group">
+                    <label class="form-label" for="reg-name">Ad soyad</label>
+                    <input type="text" id="reg-name" class="form-input" maxlength="60" autocomplete="name" placeholder="Adınız Soyadınız">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-user">Okul numarası</label>
+                    <input type="text" id="reg-user" class="form-input" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Örn: 1248">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">E-posta adresi</label>
+                    <input type="email" id="reg-email" class="form-input" maxlength="80" autocapitalize="none" autocomplete="email" placeholder="ornek@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-pass">Şifre</label>
+                    <input type="password" id="reg-pass" class="form-input" autocomplete="new-password" placeholder="En az 6 karakter şifre belirleyin">
+                </div>
+                <button class="btn-primary" id="btn-reg-submit" type="submit">Kayıt talebi gönder</button>
+            </form>
+
+            <!-- YÖNETİCİ GİRİŞİ -->
+            <form id="form-admin" style="display:none;" onsubmit="event.preventDefault(); handleAdminLogin();">
+                <div class="form-group">
+                    <label class="form-label" for="admin-user">Yönetici e-postası</label>
+                    <input type="text" id="admin-user" class="form-input" placeholder="Yönetici e-posta adresi" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="admin-pass">Yönetici şifresi</label>
+                    <input type="password" id="admin-pass" class="form-input" autocomplete="current-password" placeholder="Yönetici şifresini girin">
+                </div>
+                <button class="btn-gold" id="btn-admin-submit" type="submit">Yönetici paneline gir</button>
+            </form>
+
+            <div class="auth-msg" id="auth-msg"></div>
+            <div class="mksn-footer">
+            <span class="mksn-made">Made by</span>
+            <svg class="mksn-svg" viewBox="0 0 300 185" fill="none" aria-label="MKSN">
+                <path d="M22 15 V115 H108 L150 78 L192 115 H278 V15 H192 L150 52 L108 15 H55" stroke="currentColor" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter"/>
+                <text x="150" y="172" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="44" letter-spacing="18" text-anchor="middle">MKSN</text>
+            </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. ANA UYGULAMA EKRANLARI ================= -->
+    <div id="app-shell" data-screen="screen-home">
+        <header>
+            <button class="icon-btn" id="btn-hdr-back" type="button" style="display:none;" aria-label="Geri" onclick="goBackHome()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="header-brand" role="button" tabindex="0" aria-label="Taktik Pusula, ana sayfa" onclick="handleBrandClick()">
+                <svg class="brand-logo" viewBox="0 0 2943.81 600" fill="none" aria-hidden="true"><circle cx="300" cy="300" r="262" stroke="currentColor" stroke-width="28"/><g transform="translate(300 304) scale(1.52) translate(-300 -297) matrix(.72 0 0 .72 115.69 93.64)"><path fill="currentColor" d="M256 100.5L288.7 147L271.7 147L271.7 186.7L366.2 186.7L366.2 163.8L416.8 202.4L366.2 240.9L366.2 218L271.7 218L273.6 299.3C273.4 330.6 271.3 361.6 308.9 370.4C337.7 378.7 372.3 367.8 389.3 342.8L365.4 338.6C390.6 326 411.9 307.4 428.7 284.7C427.3 305.8 422.4 327.5 417.1 348.1C410.9 369.8 403.6 391.6 393.7 411.3C343.2 411.6 293.5 430.5 256 464.4C218.5 430.5 168.8 411.6 118.3 411.3C108.4 391.6 101.1 369.8 94.9 348.1C89.6 327.5 84.7 305.8 83.3 284.7C100.1 307.4 121.4 326 146.6 338.6L122.7 342.8C139.7 367.8 174.3 378.7 203.1 370.4C240.7 361.6 238.6 330.6 238.4 299.3L240.3 218L145.8 218L145.8 240.9L95.2 202.4L145.8 163.8L145.8 186.7L240.3 186.7L240.3 147L223.3 147Z"/><path fill="#FF7A59" d="M256 100.5L288.7 147L223.3 147Z"/></g><path fill="currentColor" transform="translate(689.04 384)" d="M52.47 0V-130.34H0.96V-168H151.53V-130.34H100.02V0ZM164.15 0 238.34 -168H285.15L359.41 0H310.09L252.05 -144.77H270.7L212.67 0ZM204.7 -32.71 216.94 -67.7H298.99L311.3 -32.71ZM430.61 -37.27 428.01 -90.49 500.16 -168H552.38L480.6 -89.91L454.15 -62.44ZM388.16 0V-168H435.05V0ZM500.95 0 446.14 -69.3 477.13 -102.45 556.11 0ZM619.35 0V-130.34H567.84V-168H718.41V-130.34H666.9V0ZM751.28 0V-168H798.84V0ZM775.06 -181.14Q764.7 -181.14 758.02 -187.82Q751.35 -194.49 751.35 -204.85Q751.35 -215.18 758.02 -221.87Q764.7 -228.56 775.06 -228.56Q785.38 -228.56 792.08 -221.87Q798.77 -215.18 798.77 -204.85Q798.77 -194.49 792.08 -187.82Q785.38 -181.14 775.06 -181.14ZM890.21 -37.27 887.61 -90.49 959.76 -168H1011.98L940.2 -89.91L913.75 -62.44ZM847.76 0V-168H894.65V0ZM960.55 0 905.74 -69.3 936.73 -102.45 1015.71 0ZM1128.32 0V-168H1204.96Q1228.03 -168 1244.78 -160.51Q1261.53 -153.01 1270.63 -139.03Q1279.73 -125.05 1279.73 -105.91Q1279.73 -86.84 1270.63 -72.94Q1261.53 -59.04 1244.78 -51.46Q1228.03 -43.89 1204.96 -43.89H1154.7L1175.88 -64.63V0ZM1175.88 -59.43 1154.7 -81.39H1202.18Q1217.06 -81.39 1224.42 -87.89Q1231.77 -94.4 1231.77 -105.91Q1231.77 -117.48 1224.42 -123.99Q1217.06 -130.5 1202.18 -130.5H1154.7L1175.88 -152.46ZM1397.74 3.32Q1360.59 3.32 1339.74 -17.04Q1318.88 -37.4 1318.88 -74.78V-168H1366.44V-76.24Q1366.44 -54.65 1374.89 -45.27Q1383.34 -35.89 1398.15 -35.89Q1413.13 -35.89 1421.49 -45.27Q1429.86 -54.65 1429.86 -76.24V-168H1476.6V-74.78Q1476.6 -37.4 1455.75 -17.04Q1434.89 3.32 1397.74 3.32ZM1582.92 3.32Q1562.33 3.32 1543.24 -1.78Q1524.16 -6.88 1512.18 -15L1527.82 -50.18Q1539.14 -42.84 1553.94 -38.27Q1568.74 -33.7 1583.26 -33.7Q1593.2 -33.7 1599.11 -35.41Q1605.02 -37.13 1607.78 -40.21Q1610.53 -43.29 1610.53 -47.36Q1610.53 -53.04 1605.34 -56.39Q1600.15 -59.74 1591.69 -61.91Q1583.22 -64.08 1573.08 -66.23Q1562.95 -68.38 1552.73 -71.71Q1542.5 -75.03 1534.04 -80.44Q1525.57 -85.85 1520.38 -94.7Q1515.19 -103.55 1515.19 -116.99Q1515.19 -131.92 1523.43 -144.24Q1531.67 -156.55 1548.22 -163.94Q1564.76 -171.32 1589.64 -171.32Q1606.01 -171.32 1621.97 -167.64Q1637.93 -163.97 1650.39 -156.6L1635.88 -121.52Q1623.85 -127.99 1612.1 -131.14Q1600.34 -134.3 1589.23 -134.3Q1579.43 -134.3 1573.44 -132.26Q1567.45 -130.23 1564.81 -126.86Q1562.18 -123.49 1562.18 -119.35Q1562.18 -113.83 1567.37 -110.57Q1572.56 -107.3 1581.02 -105.25Q1589.49 -103.2 1599.71 -101.09Q1609.93 -98.99 1620.07 -95.7Q1630.2 -92.42 1638.67 -87.05Q1647.14 -81.67 1652.33 -72.91Q1657.51 -64.14 1657.51 -50.94Q1657.51 -36.25 1649.24 -23.93Q1640.96 -11.61 1624.47 -4.15Q1607.97 3.32 1582.92 3.32ZM1771.9 3.32Q1734.75 3.32 1713.9 -17.04Q1693.04 -37.4 1693.04 -74.78V-168H1740.6V-76.24Q1740.6 -54.65 1749.05 -45.27Q1757.5 -35.89 1772.31 -35.89Q1787.29 -35.89 1795.65 -45.27Q1804.02 -54.65 1804.02 -76.24V-168H1850.76V-74.78Q1850.76 -37.4 1829.91 -17.04Q1809.05 3.32 1771.9 3.32ZM1898.24 0V-168H1945.8V-37.66H2025.88V0ZM2039.51 0 2113.7 -168H2160.51L2234.77 0H2185.45L2127.41 -144.77H2146.06L2088.03 0ZM2080.06 -32.71 2092.3 -67.7H2174.35L2186.66 -32.71Z"/></svg>
+                <span class="header-title" id="hdr-title">Taktik Pusula</span>
+            </div>
+            <div class="header-nav" id="hdr-nav-admin" style="display:none;">
+                <button class="nav-chip" onclick="logout()">Çıkış yap</button>
+            </div>
+            <div class="header-radar-pulse" id="header-radar"></div>
+        </header>
+
+        <!-- ÖĞRENCİ ANA MENÜ (DASHBOARD) -->
+        <main id="screen-home" class="screen active">
+            <div class="hero">
+                <canvas id="hero-canvas" aria-hidden="true"></canvas>
+                <div class="hero-text">
+                    <h1 class="welcome-title" id="welcome-student-name">Hoş geldin</h1>
+                    <span class="streak-pill" id="home-streak-num" title="Üst üste çalıştığın gün sayısı">1 günlük seri</span>
+                </div>
+            </div>
+
+            <div class="home-body">
+            <div id="exam-countdown-banner"></div>
+            <div id="notice-banner"></div>
+
+            <!-- İÇERİK ARAMA KUTUSU -->
+            <div class="search-wrap">
+                <input type="search" id="global-search-input" class="form-input" placeholder="Derslerde ara: Kabotaj, Atmaca, iskele" aria-label="Derslerde ara" oninput="handleGlobalSearch(this.value)">
+                <div id="global-search-results" style="display:none;"></div>
+            </div>
+
+            <!-- SON KALDIĞIM KONU & YANLIŞLARIM -->
+            <div id="last-lesson-banner"></div>
+            <div id="wrong-questions-banner"></div>
+
+            <!-- Günlük İlerleme Kartı -->
+            <div class="progress-card">
+                <div class="progress-top">
+                    <span class="progress-heading">Eğitim ilerlemen</span>
+                    <span class="progress-pct" id="prog-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="prog-bar"></div>
+                </div>
+                <div class="progress-sub" id="prog-text">0 / 7 modül tamamlandı</div>
+            </div>
+
+            <div class="section-heading">Eğitim modülleri</div>
+
+            <!-- 8 Kutu -->
+            <div class="modules-grid">
+                <div class="mod-card stagger-item stagger-1" role="button" tabindex="0" onclick="openLesson(0)">
+                    <div class="mod-left">
+                        <span class="mod-num">1</span>
+                        <div class="mod-title">Atatürk ile ilgili bilgiler</div>
+                        <div class="mod-sub">Denizcilik vizyonu</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 18 C12 10, 36 10, 36 18 L34 25 L14 25 Z"/>
+                            <path d="M15 25 L16 33 C16 38, 21 41, 24 41 C27 41, 32 38, 32 33 L33 25"/>
+                            <path d="M19 32 Q21.5 30, 24 32 Q26.5 30, 29 32"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-2" role="button" tabindex="0" onclick="openLesson(1)">
+                    <div class="mod-left">
+                        <span class="mod-num">2</span>
+                        <div class="mod-title">Aziz şehitlerimiz</div>
+                        <div class="mod-sub">Şanlı deniz tarihi</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="8" x2="8" y2="42"/>
+                            <path d="M8 11 Q18 7, 26 11 T42 11 L42 29 Q32 33, 24 29 T8 29 Z"/>
+                            <path d="M23 15.5 A5 5 0 1 0 23 24.5 A3.8 3.8 0 1 1 23 15.5 Z"/>
+                            <polygon points="28,20 30,20.7 28.8,22.3 28.8,20.3 30,21.8" fill="currentColor"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-3" role="button" tabindex="0" onclick="openLesson(2)">
+                    <div class="mod-left">
+                        <span class="mod-num">3</span>
+                        <div class="mod-title">Akademi ile ilgili bilgiler</div>
+                        <div class="mod-sub">Deniz Harp Okulu</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="24,6 6,16 42,16"/>
+                            <line x1="11" y1="16" x2="11" y2="35"/>
+                            <line x1="20" y1="16" x2="20" y2="35"/>
+                            <line x1="28" y1="16" x2="28" y2="35"/>
+                            <line x1="37" y1="16" x2="37" y2="35"/>
+                            <rect x="6" y="35" width="36" height="5"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-4" role="button" tabindex="0" onclick="openLesson(3)">
+                    <div class="mod-left">
+                        <span class="mod-num">4</span>
+                        <div class="mod-title">TEDE notları</div>
+                        <div class="mod-sub">Temel denizcilik</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                            <circle cx="24" cy="24" r="17"/>
+                            <circle cx="24" cy="24" r="12" stroke-width="1.2"/>
+                            <polygon points="24,5 27.5,20.5 43,24 27.5,27.5 24,43 20.5,27.5 5,24 20.5,20.5"/>
+                            <circle cx="24" cy="24" r="2.5" fill="currentColor"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-5" role="button" tabindex="0" onclick="openLesson(4)">
+                    <div class="mod-left">
+                        <span class="mod-num">5</span>
+                        <div class="mod-title">Bilgi kitapçığı</div>
+                        <div class="mod-sub">Harbiyeli rehberi</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 10 H21 C23 10, 24 11, 24 13 V38 C24 36, 23 35, 21 35 H8 Z"/>
+                            <path d="M40 10 H27 C25 10, 24 11, 24 13 V38 C24 36, 25 35, 27 35 H40 Z"/>
+                            <line x1="12" y1="17" x2="19" y2="17"/>
+                            <line x1="12" y1="23" x2="19" y2="23"/>
+                            <line x1="29" y1="17" x2="36" y2="17"/>
+                            <line x1="29" y1="23" x2="36" y2="23"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-6" role="button" tabindex="0" onclick="openLesson(5)">
+                    <div class="mod-left">
+                        <span class="mod-num">6</span>
+                        <div class="mod-title">Donanmadaki gemiler</div>
+                        <div class="mod-sub">Platform envanteri</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="4,29 44,29 40,36 8,36"/>
+                            <polygon points="15,29 19,21 31,21 35,29"/>
+                            <line x1="24" y1="21" x2="24" y2="12"/>
+                            <line x1="20" y1="15" x2="28" y2="15"/>
+                            <line x1="8" y1="25" x2="14" y2="26"/>
+                            <path d="M5 40 Q14 38, 24 40 T43 40"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card stagger-item stagger-7" role="button" tabindex="0" onclick="openLesson(6)">
+                    <div class="mod-left">
+                        <span class="mod-num">7</span>
+                        <div class="mod-title">Milli savunma ürünleri</div>
+                        <div class="mod-sub">Yerli sistemler</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M24 6 L39 12 V24 C39 33, 32 39, 24 42 C16 39, 9 33, 9 24 V12 Z"/>
+                            <path d="M18 30 L30 18 M25 18 H30 V23"/>
+                            <path d="M16 26 L18 30 L22 32"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="mod-card exam-card stagger-item stagger-8" role="button" tabindex="0" onclick="openQuizSetup()">
+                    <div class="mod-left">
+                        <span class="mod-num">Sınav</span>
+                        <div class="mod-title">Deneme sınavı</div>
+                        <div class="mod-sub" id="exam-pool-info">Canlı soru havuzu</div>
+                    </div>
+                    <div class="mod-icon-wrap">
+                        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="24" cy="24" r="17"/>
+                            <circle cx="24" cy="24" r="9"/>
+                            <line x1="24" y1="3" x2="24" y2="11"/>
+                            <line x1="24" y1="37" x2="24" y2="45"/>
+                            <line x1="3" y1="24" x2="11" y2="24"/>
+                            <line x1="37" y1="24" x2="45" y2="24"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </main>
+
+        <!-- DERS İÇERİK VE OKUMA EKRANI -->
+        <section id="screen-lesson" class="screen">
+            <div id="lesson-container"></div>
+        </section>
+
+        <!-- FLASHCARD ÇALIŞMA EKRANI -->
+        <section id="screen-flashcards" class="screen">
+            <div id="flashcard-container"></div>
+        </section>
+
+        <!-- DENİZCİLİK TERİMLERİ SÖZLÜĞÜ EKRANI -->
+        <section id="screen-glossary" class="screen">
+            <div class="section-heading">Denizcilik terimleri</div>
+            <div class="form-group">
+                <input type="search" id="glossary-search" class="form-input" placeholder="Terim ara: pruva, borda, lumboz" aria-label="Terim ara" oninput="renderGlossary(this.value)">
+            </div>
+            <div id="glossary-list"></div>
+            <button class="btn-outline" style="margin-top:14px;" onclick="goBackHome()">Ana sayfaya dön</button>
+        </section>
+
+        <!-- TAKTİK BİLGİ SINAVI (QUIZ) EKRANI -->
+        <section id="screen-quiz" class="screen">
+            <div id="quiz-container"></div>
+        </section>
+
+        <!-- CANLI LİDERLİK TABLOSU EKRANI -->
+        <section id="screen-leaderboard" class="screen">
+            <div class="section-heading">Sınav ve ilerleme sıralaması</div>
+            <div id="leaderboard-list"></div>
+            <button class="btn-outline" style="margin-top:14px;" onclick="goBackHome()">Ana sayfaya dön</button>
+        </section>
+
+        <!-- ================= YÖNETİCİ PANELİ ================= -->
+        <section id="screen-admin" class="screen">
+            <div class="stat-pair">
+                <div class="stat-tile gold-tile">
+                    <div class="stat-big" id="adm-approved-num">0</div>
+                    <div class="stat-caption">Onaylı öğrenci</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="stat-big" id="adm-pending-num">0</div>
+                    <div class="stat-caption">Onay bekleyen</div>
+                </div>
+            </div>
+
+            <div class="admin-sub-tabs">
+                <button class="admin-sub-tab active" id="admtab-cadets" onclick="switchAdminTab('cadets')">Öğrenciler</button>
+                <button class="admin-sub-tab" id="admtab-lessons" onclick="switchAdminTab('lessons')">Dersler</button>
+                <button class="admin-sub-tab" id="admtab-questions" onclick="switchAdminTab('questions')">Sorular</button>
+                <button class="admin-sub-tab" id="admtab-messages" onclick="switchAdminTab('messages')">Sistem</button>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 1: ÖĞRENCİ ONAYLARI, DONDURMA, DÜZENLEME & DUYURU -->
+            <div id="admin-sec-cadets">
+                <div class="heading-row">
+                    <div class="section-heading">Onay bekleyenler</div>
+                    <button class="nav-chip" onclick="approveAllPendingCadets()">Tümünü onayla</button>
+                </div>
+                <div id="adm-pending-list" style="margin-bottom:18px;"></div>
+
+                <div class="section-heading">Duyuru yayınla</div>
+                <div class="form-group">
+                    <input type="text" id="notice-input" class="form-input" placeholder="Tüm öğrencilere canlı duyuru metni girin...">
+                </div>
+                <button class="btn-primary" onclick="publishNotice()">Duyuruyu yayınla</button>
+                <button class="btn-outline" onclick="clearNotice()">Duyuruyu kaldır</button>
+                <div id="notice-history-box" style="margin-top:12px; margin-bottom:18px;"></div>
+
+                <div class="section-heading">Kayıtlı öğrenciler</div>
+                <div id="adm-approved-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 2: CANLI MODÜL KARTI EKLEME & DÜZENLEME -->
+            <div id="admin-sec-lessons" style="display:none;">
+                <div class="section-heading" id="lesson-form-heading">Modüle yeni bilgi kartı ekle</div>
+                <div class="content-box">
+                    <input type="hidden" id="edit-card-id" value="">
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-mod">Hedef modül</label>
+                        <select id="new-card-mod" class="form-input">
+                            <option value="0">01 — Atatürk ile İlgili Bilgiler</option>
+                            <option value="1">02 — Aziz Şehitlerimiz</option>
+                            <option value="2">03 — Akademi ile İlgili Bilgiler</option>
+                            <option value="3">04 — TEDE Notları</option>
+                            <option value="4">05 — Bilgi Kitapçığı</option>
+                            <option value="5">06 — Donanmadaki Gemiler</option>
+                            <option value="6">07 — Milli Savunma Ürünleri</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-badge">Üst kategori etiketi</label>
+                        <input type="text" id="new-card-badge" class="form-input" placeholder="Örn: FIRKATEYN SINIFI veya TARİHİ OLAY">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-title">Kart başlığı</label>
+                        <input type="text" id="new-card-title" class="form-input" placeholder="Örn: TCG İSTANBUL (F-515)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-text">Açıklama metni</label>
+                        <textarea id="new-card-text" class="form-input" placeholder="Detaylı bilgi metnini buraya yazın..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-specs">Teknik özellikler (her satıra "Başlık: Değer")</label>
+                        <textarea id="new-card-specs" class="form-input" placeholder="Örn:&#10;Boy: 113.2 metre&#10;Deplasman: 3.100 ton"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-card-bullets">Maddeler (her satıra bir madde)</label>
+                        <textarea id="new-card-bullets" class="form-input" placeholder="Örn:&#10;MİDLAS dikey atım sistemi entegrelidir."></textarea>
+                    </div>
+                    <button class="btn-gold" id="btn-save-card" onclick="saveCloudLessonCard()">Kartı modüle ekle</button>
+                    <button class="btn-outline" id="btn-cancel-edit-card" style="display:none;" onclick="resetLessonCardForm()">Düzenlemeden vazgeç</button>
+                </div>
+
+                <!-- TOPLU DERS KARTI / KONU ANLATIMI YÜKLEME -->
+                <div class="section-heading">Toplu konu anlatımı yükle (JSON)</div>
+                <div class="content-box">
+                    <p style="font-size:13px; margin-bottom:8px;">
+                        Birden fazla ders kartını tek seferde eklemek için JSON dizisini aşağıya yapıştır.
+                        (<strong>mod:</strong> 0=Atatürk, 1=Şehitler, 2=Akademi, 3=TEDE, 4=Bilgi Kitapçığı, 5=Gemiler, 6=Savunma)
+                    </p>
+                    <textarea id="bulk-lesson-input" class="form-input" placeholder='[{"mod":3,"tag":"ETİKET","title":"Başlık","desc":"Açıklama","specs":["Başlık: Değer"],"items":["Madde 1"]}]'></textarea>
+                    <button class="btn-outline" onclick="previewBulkLessons()">Önizleme oluştur</button>
+                    <div id="bulk-lesson-preview" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="section-heading">Eklenen modül kartları (<span id="cloud-cards-count">0</span>)</div>
+                <div id="adm-cards-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 3: CANLI SORU EKLEME, DÜZENLEME & TOPLU YÜKLEME -->
+            <div id="admin-sec-questions" style="display:none;">
+                <div class="section-heading" id="q-form-heading">Yeni sınav sorusu ekle</div>
+                <div class="content-box">
+                    <input type="hidden" id="edit-q-id" value="">
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-mod">İlgili modül</label>
+                        <select id="new-q-mod" class="form-input">
+                            <option value="0">01 — Atatürk ile İlgili Bilgiler</option>
+                            <option value="1">02 — Aziz Şehitlerimiz</option>
+                            <option value="2">03 — Akademi ile İlgili Bilgiler</option>
+                            <option value="3">04 — TEDE Notları</option>
+                            <option value="4">05 — Bilgi Kitapçığı</option>
+                            <option value="5">06 — Donanmadaki Gemiler</option>
+                            <option value="6">07 — Milli Savunma Ürünleri</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-text">Soru metni</label>
+                        <input type="text" id="new-q-text" class="form-input" placeholder="Soruyu yazın...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-opt0">A şıkkı</label>
+                        <input type="text" id="new-q-opt0" class="form-input" placeholder="A seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-opt1">B şıkkı</label>
+                        <input type="text" id="new-q-opt1" class="form-input" placeholder="B seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-opt2">C şıkkı</label>
+                        <input type="text" id="new-q-opt2" class="form-input" placeholder="C seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-opt3">D şıkkı</label>
+                        <input type="text" id="new-q-opt3" class="form-input" placeholder="D seçeneği">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-ans">Doğru cevap</label>
+                        <select id="new-q-ans" class="form-input">
+                            <option value="0">A şıkkı</option>
+                            <option value="1">B şıkkı</option>
+                            <option value="2">C şıkkı</option>
+                            <option value="3">D şıkkı</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-q-exp">Açıklama (cevaptan sonra gösterilir)</label>
+                        <input type="text" id="new-q-exp" class="form-input" placeholder="Doğru cevabın kısa açıklaması...">
+                    </div>
+                    <button class="btn-gold" id="btn-save-q" onclick="saveCloudQuestion()">Soruyu havuza ekle</button>
+                    <button class="btn-outline" id="btn-cancel-edit-q" style="display:none;" onclick="resetQuestionForm()">Düzenlemeden vazgeç</button>
+                </div>
+
+                <!-- TOPLU SORU YÜKLEME -->
+                <div class="section-heading">Toplu soru yükle (CSV veya JSON)</div>
+                <div class="content-box">
+                    <p style="font-size:13px; margin-bottom:8px;">CSV Formatı: <strong>Soru|ŞıkA|ŞıkB|ŞıkC|ŞıkD|Doğru(0-3 veya A-D)|ModülNo(0-6)|Açıklama</strong><br>Doğru cevapta 0=A, 1=B, 2=C, 3=D. Modül: 0=Atatürk, 1=Şehitler, 2=Akademi, 3=TEDE, 4=Bilgi Kitapçığı, 5=Gemiler, 6=Savunma</p>
+                    <textarea id="bulk-q-input" class="form-input" placeholder="Örn:&#10;Pruva neresidir?|Ön|Arka|Sağ|Sol|A|3|Geminin baş kısmıdır."></textarea>
+                    <button class="btn-outline" onclick="previewBulkQuestions()">Önizleme oluştur</button>
+                    <div id="bulk-q-preview" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="section-heading">Eklenen sorular (<span id="cloud-q-count">0</span>)</div>
+                <div id="adm-questions-list" style="margin-bottom:18px;"></div>
+
+                <div class="section-heading">En çok yanlış yapılan 10 soru</div>
+                <div id="adm-hardest-list" style="margin-bottom:18px;"></div>
+            </div>
+
+            <!-- YÖNETİCİ SEKME 4: BİLDİRİMLER, SAYAÇ, ŞİFRE & YÖNETİCİ KAYITLARI -->
+            <div id="admin-sec-messages" style="display:none;">
+                <div class="heading-row">
+                    <div class="section-heading">Öğrenci bildirimleri (<span id="feedback-count">0</span>)</div>
+                    <button class="nav-chip" onclick="refreshFeedbacksNow()">Yenile</button>
+                </div>
+                <div id="adm-feedback-list" style="margin-bottom:20px;"></div>
+
+                <div class="section-heading">Sınav geri sayımı</div>
+                <div class="content-box">
+                    <div class="form-group">
+                        <label class="form-label" for="exam-target-date">Hedef sınav veya teftiş tarihi</label>
+                        <input type="date" id="exam-target-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="exam-target-label">Sayaç başlığı</label>
+                        <input type="text" id="exam-target-label" class="form-input" maxlength="60" placeholder="Örn: DHO yazılı ve mülakat sınavı">
+                    </div>
+                    <button class="btn-primary" onclick="saveExamDate()">Sayacı yayınla</button>
+                    <button class="btn-outline" onclick="clearExamDate()">Sayacı kaldır</button>
+                </div>
+
+                <div class="section-heading">Yönetici işlem kayıtları</div>
+                <div id="adm-audit-list" style="margin-bottom:20px;"></div>
+
+                <div class="section-heading">Yönetici şifresini değiştir</div>
+                <div class="content-box">
+                    <div class="form-group">
+                        <label class="form-label" for="new-admin-pass">Yeni Yönetici şifresi</label>
+                        <input type="password" id="new-admin-pass" class="form-input" placeholder="En az 6 karakter yeni şifre">
+                    </div>
+                    <button class="btn-primary" onclick="updateAdminPassword()">Şifreyi güncelle</button>
+                </div>
+            </div>
+
+            <button class="btn-outline" style="border-color:var(--danger); color:var(--danger); margin-top:10px;" onclick="logout()">Yönetici oturumunu kapat</button>
+        </section>
+
+        <!-- PROFİL VE SİSTEM AYARLARI EKRANI -->
+        <section id="screen-profile" class="screen">
+            <div class="profile-head">
+                <div class="avatar" id="prof-initials">TP</div>
+                <div>
+                    <div class="profile-name" id="prof-name">Öğrenci</div>
+                    <div class="profile-id" id="prof-id">Okul numarası: 1248</div>
+                    <span class="lesson-tag" id="prof-role">Öğrenci</span>
+                </div>
+            </div>
+
+            <div class="section-heading">Favori modüllerim</div>
+            <div id="prof-favorites-list" style="margin-bottom:14px;"></div>
+
+            <div class="section-heading">Rozetler</div>
+            <div class="badges-grid" id="badges-container"></div>
+
+            <div class="section-heading">İstatistikler</div>
+            <div class="content-box">
+                <div class="spec-line"><span>Tamamlanan modül</span><strong id="st-mods">0 / 7 modül</strong></div>
+                <div class="spec-line"><span>En yüksek sınav puanı</span><strong id="st-score">0 puan</strong></div>
+                <div class="spec-line"><span>Çözülen sınav</span><strong id="st-exams">0</strong></div>
+                <div class="spec-line"><span>Çalışma serisi</span><strong id="st-streak">1 gün</strong></div>
+                <div class="spec-line"><span>Toplam çalışma süresi</span><strong id="st-study-time">0 dk</strong></div>
+            </div>
+
+            <div class="section-heading">Son sınavlar</div>
+            <div id="prof-exam-history" style="margin-bottom:14px;"></div>
+
+            <div class="section-heading">Hata bildir veya soru öner</div>
+            <div class="content-box">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <input type="text" id="feedback-input" class="form-input" maxlength="500" placeholder="Hata veya önerinizi yazın" aria-label="Hata veya öneri">
+                </div>
+                <button class="btn-primary" onclick="sendStudentFeedback()">Bildirimi gönder</button>
+                <div id="student-my-feedbacks" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="section-heading">Ayarlar</div>
+            <div class="content-box">
+                <div class="spec-line" style="align-items:center;">
+                    <span>Görünüm</span>
+                    <button class="theme-switch-btn" id="theme-btn" onclick="toggleTheme()">Açık tema</button>
+                </div>
+                <div class="spec-line" style="align-items:center;">
+                    <span>Titreşim ve ses</span>
+                    <button class="theme-switch-btn" id="haptic-btn" onclick="toggleHaptics()">Açık</button>
+                </div>
+            </div>
+
+            <button class="btn-outline" style="border-color:var(--danger); color:var(--danger); margin-top:12px;" onclick="logout()">Oturumu kapat</button>
+        </section>
+
+        <!-- ALT MKSN İMZASI -->
+        <div class="mksn-footer">
+            <span class="mksn-made">Made by</span>
+            <svg class="mksn-svg" viewBox="0 0 300 185" fill="none" aria-label="MKSN">
+                <path d="M22 15 V115 H108 L150 78 L192 115 H278 V15 H192 L150 52 L108 15 H55" stroke="currentColor" stroke-width="18" stroke-linecap="square" stroke-linejoin="miter"/>
+                <text x="150" y="172" fill="currentColor" font-family="Arial Black, sans-serif" font-weight="900" font-size="44" letter-spacing="18" text-anchor="middle">MKSN</text>
+            </svg>
+        </div>
+
+        <!-- ÖĞRENCİ ALT MENÜSÜ -->
+        <nav class="tabbar" id="hdr-nav-student" aria-label="Ana menü">
+            <button type="button" data-tab="screen-home" onclick="handleBrandClick()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Ana sayfa</span></button>
+            <button type="button" data-tab="screen-glossary" onclick="openGlossary()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 012 2V20H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11.5"/><path d="M9 8.5h6"/></svg><span>Sözlük</span></button>
+            <button type="button" data-tab="screen-leaderboard" onclick="openLeaderboard()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20V5h6v15"/><path d="M3.5 20v-8H9"/><path d="M15 10h5.5v10"/><path d="M3 20h18"/></svg><span>Sıralama</span></button>
+            <button type="button" data-tab="screen-profile" onclick="openScreen('screen-profile', 'Profil ve ayarlar', 'forward')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.500-6s6.700 2 7.500 6"/></svg><span>Profil</span></button>
+        </nav>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ================= FIREBASE BULUT & AUTH MODÜLÜ ================= -->
+    <script type="module" src="./firebase.js"></script>
+    <script src="./app.js"></script>
+
+
+    <!-- BAĞIMSIZ SPLASH EMNİYET KİLİDİ: açılış herhangi bir nedenle takılırsa ekranı açar -->
+    <script>
+        setTimeout(function() {
+            var sp = document.getElementById('splash-screen');
+            if (sp) sp.classList.add('splash-hidden');
+        }, 9000);
+    </script>
+</body>
+</html>
